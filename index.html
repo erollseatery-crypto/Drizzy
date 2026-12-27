@@ -150,8 +150,8 @@ body.night .hero h1,.hero.dark h1,.hero.dark .sub{color:#fff;text-shadow:0 1px 1
 .grid .dw{font-size:10.5px;text-align:center;color:var(--soft);font-weight:700;letter-spacing:.08em;padding-bottom:2px}
 .day{aspect-ratio:1/1.08;border-radius:13px;background:var(--glass2);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:600;font-size:14px;position:relative}
 .day.today{background:var(--dark);color:var(--onDark)}
-.day.q-good{background:rgba(160,220,170,.8)}.day.q-okay{background:rgba(250,222,140,.8)}.day.q-missed{background:rgba(245,170,160,.75)}
-body.night .day.q-good,body.night .day.q-okay,body.night .day.q-missed{color:#1f2340}
+.day.q-productive{background:rgba(180,160,240,.85)}.day.q-unproductive{background:rgba(190,196,210,.9)}.day.q-good{background:rgba(160,220,170,.8)}.day.q-okay{background:rgba(250,222,140,.8)}.day.q-missed{background:rgba(245,170,160,.75)}
+body.night .day.q-productive,body.night .day.q-unproductive,body.night .day.q-good,body.night .day.q-okay,body.night .day.q-missed{color:#1f2340}
 .day .dd{display:flex;gap:2px;height:5px}.day .dd s{width:5px;height:5px;border-radius:50%}
 .d-class{background:#7a66d8}.d-task{background:#6c7f95}.d-deadline{background:#e8604f}.d-upload,.d-video{background:#eaa51d}.d-event{background:#3fa35f}.d-note{background:#d4578f}
 .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;color:var(--soft);margin-top:10px}
@@ -225,7 +225,7 @@ label.f{display:block;font-size:12px;font-weight:700;color:var(--soft);letter-sp
 .yd .ml{font-size:11px;font-weight:700;color:var(--soft)}
 .yd .dr{display:grid;grid-template-columns:repeat(31,1fr);gap:2px}
 .yd .dr button{aspect-ratio:1;border-radius:50%;background:rgba(120,130,180,.18)}
-.yd .q-good{background:#58b879!important}.yd .q-okay{background:#f4bb45!important}.yd .q-missed{background:#e8604f!important}.yd .tdy{outline:2px solid var(--ink);outline-offset:1px}
+.yd .q-productive{background:#7a66d8!important}.yd .q-unproductive{background:#8d99ae!important}.yd .q-good{background:#58b879!important}.yd .q-okay{background:#f4bb45!important}.yd .q-missed{background:#e8604f!important}.yd .tdy{outline:2px solid var(--ink);outline-offset:1px}
 .chat{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
 .msg{max-width:86%;padding:10px 13px;border-radius:18px;font-size:14.5px;white-space:pre-wrap;word-wrap:break-word}
 .msg.me{align-self:flex-end;background:var(--dark);color:var(--onDark);border-bottom-right-radius:6px}
@@ -241,6 +241,13 @@ label.f{display:block;font-size:12px;font-weight:700;color:var(--soft);letter-sp
 .stages{display:flex;gap:4px;margin-top:6px}
 .stages s{flex:1;height:7px;border-radius:7px;background:rgba(120,130,180,.22);text-decoration:none}.stages s.y{background:#eaa51d}
 pre.prompt{white-space:pre-wrap;word-wrap:break-word;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px;max-height:180px;overflow:auto;margin:8px 0}
+.jarbox{position:relative;display:inline-block}
+#jarfx{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.coin{position:absolute;top:-70px;display:grid;place-items:center;font-weight:800;font-size:10.5px;color:#4a3400;opacity:0;animation:drop .9s cubic-bezier(.45,.05,.6,1) forwards;box-shadow:0 3px 8px rgba(80,60,0,.3)}
+.coin.c{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b8,#e9b93a 70%);border:2px solid #c9951c}
+.coin.s{background:radial-gradient(circle at 35% 30%,#fff,#c3c9d4 70%);border-color:#9099a8;color:#2c3340}
+.coin.n{width:50px;height:27px;border-radius:5px;border:2px solid rgba(0,0,0,.18);color:#fff}
+@keyframes drop{0%{opacity:0;transform:translateY(0) rotate(-20deg)}12%{opacity:1}72%{opacity:1;transform:translateY(150px) rotate(12deg)}86%{transform:translateY(138px) rotate(4deg)}100%{opacity:0;transform:translateY(152px) rotate(0)}}
 .bigq{font-family:var(--serif);font-size:26px;line-height:1.2;text-align:center;padding:18px 6px}
 
 </style>
@@ -257,7 +264,7 @@ pre.prompt{white-space:pre-wrap;word-wrap:break-word;font:12px/1.45 ui-monospace
 <script>
 'use strict';
 /* ================= storage ================= */
-const KEY='drizzy2027', VERSION='Full app · build 2';
+const KEY='drizzy2027', VERSION='Full app · build 4';
 function DEF(){return{v:2,profile:{name:'Champagne Papi',assistant:'Drizzy',wake:'06:00',setup:false,setup2:false,waterTarget:0,glass:250,postDays:[],photoDow:-1,speak:false,cash:null,streaks:null,channel:''},
   tasks:[],classes:[],classDone:{},blocks:{},days:{},trips:[],openTrip:null,points:0,scene:'auto',
   workouts:[],sleep:[],water:{},meals:[],foods:{},photos:[],goals:[],spend:[],income:[],budgets:{},savings:{target:0,by:'',items:[]},expected:[],
@@ -385,6 +392,7 @@ function active(d){D(d||TODAY()).active=true}
 function streakBonus(){const d=TODAY();if(!D(d).bonus&&overallStreak()>=2){D(d).bonus=1;S.points+=5}}
 function quality(date){
   const its=itemsFor(date).filter(i=>!i.virt),day=S.days[date];
+  if(day&&day.rate)return day.rate;
   if(!S.started||date<S.started)return'none';
   if(!day||!day.active)return its.length||date<TODAY()?'missed':'none';
   const total=its.length+BL.length,done=its.filter(i=>i.done).length+BL.filter(b=>blockMin(date,b.k)>=b.t).length;
@@ -398,6 +406,9 @@ function learned(){
   return{walk:w.length>=3?avg(w):30,car:c.length>=3?avg(c):15,ready:r.length>=3?avg(r):45,nw:w.length,nc:c.length,nr:r.length,aw:avg(w),ac:avg(c),ar:avg(r),
     wake:ups.length>=3?ups[Math.floor(ups.length/2)]:null};
 }
+const QLABEL={productive:'🟣 Productive day',good:'🟢 Good day',okay:'🟡 Okay day',unproductive:'⚪ Unproductive day',missed:'🔴 Missed day',none:'▫️ Nothing logged'};
+function placeAvg(place,mode){const k=String(place||'').toLowerCase().trim();if(!k)return{n:0,avg:null};const a=S.trips.filter(t=>t.place&&t.mode===mode&&(t.place.toLowerCase()===k||t.place.toLowerCase().includes(k)||k.includes(t.place.toLowerCase()))).map(t=>t.mins);return{n:a.length,avg:a.length?Math.round(sum(a)/a.length):null}}
+function places(){const m={};S.trips.forEach(t=>{if(!t.place)return;const k=t.place.toLowerCase();m[k]=m[k]||{name:t.place,walk:[],car:[]};m[k][t.mode].push(t.mins)});const av=a=>a.length?Math.round(sum(a)/a.length):null;return Object.values(m).map(p=>({name:p.name,walk:av(p.walk),nw:p.walk.length,car:av(p.car),nc:p.car.length}))}
 function parseQuick(txt){
   let title=' '+txt.trim()+' ',time=null,d=null,guess=null,date=null,m;
   if((m=title.match(/\s(tomorrow|tmrw)\s/i))){date=addDays(TODAY(),1);title=title.replace(m[0],' ')}
@@ -549,6 +560,7 @@ const A={
   scene(el){S.scene=el.dataset.k;save();render()},
   filter(el){ui.filter=el.dataset.k;render()},
   close(){closeSheet()},
+  fill(el){const i=document.getElementById(el.dataset.to);if(i){i.value=el.dataset.v;[...el.parentNode.children].forEach(b=>b.classList.toggle('on',b===el))}},
   chip(el){const box=el.parentNode;if(box.dataset.one!=null||box.id.endsWith('1'))[...box.children].forEach(b=>b.classList.remove('on'));el.classList.toggle('on');if(box.id.endsWith('1'))el.classList.add('on')},
   copy(el){const src=document.getElementById(el.dataset.src);copyText(src?(src.value!=null&&src.tagName!=='PRE'?src.value:src.textContent):'')},
   place(el){const dr=ui.ctx&&ui.ctx.draft;if(!dr)return;dr.time=el.dataset.t||null;if(el.dataset.guess&&dr.guess)dr.title=dr.guess.title;dr.guess=null;
@@ -583,7 +595,8 @@ function warnings(){
     myStreaks().forEach(s=>{const def=STREAKS.find(x=>x.k===s.k);if(def&&s.v>=1&&!def.fn(d))w.push([s.k==='all'?'red':'',`<span>Your <b>${s.n}</b> streak (${s.v} day${s.v>1?'s':''}) ends at midnight if you do not keep it today.</span>`])});
   }
   if(n>=20*60){const un=its.filter(i=>!i.done&&i.task);if(un.length)w.push(['',`<span><b>${un.length} task${un.length>1?'s':''}</b> still open tonight. Finish, roll to tomorrow or drop.</span><button data-act="reviewToday">Decide</button>`])}
-  if(S.started&&diffDays(d,S.started)>=7&&(!S.lastBackup||diffDays(d,S.lastBackup)>=14))w.push(['blue',`<span>No backup for a while. Make one so nothing can be lost.</span><button data-act="backup">Backup</button>`]);
+  if(n>=20*60&&S.days[d]&&S.days[d].active&&!S.days[d].rate)w.push(['blue',`<span><b>Was today productive?</b> Let Claude rate the day from everything you logged. It colours today's dot.</span><button data-act="ratePrompt" data-d="${d}">Rate</button>`]);
+  if(S.started&&diffDays(d,S.started)>=7&&(!S.lastBackup||ymOf(S.lastBackup)<ymOf(d)))w.push(['blue',`<span><b>Monthly backup is due.</b> Make this month's backup file so nothing can be lost.</span><button data-act="backup">Backup</button>`]);
   return w;
 }
 function canDo(){
@@ -637,7 +650,7 @@ VIEWS.today=function(ph){
     <button class="btn ghost wide" style="margin-top:10px" data-act="deepSuggest">🧠 Deeper suggestions (via Chat with Claude)</button></section>`:''}
   ${vis.length?`<section class="card glass"><h3>Your visions <span class="r">have you done it?</span></h3>${vis.map(v=>{const left=v.by?diffDays(v.by,d):null;return `<div class="sug"><div class="mid">🖼️ ${esc(v.title)}<small>${left==null?'no date set':left>0?left+' day'+(left>1?'s':'')+' left ('+short(v.by)+')':left===0?'due today':-left+' days overdue'}</small></div><button class="btn sm good" data-act="visDone" data-id="${v.id}">Yes, done</button></div>`}).join('')}</section>`:''}
   <section class="card glass now"><h3>What you can do <span class="r">rest of today</span></h3><ul>${canDo()}</ul>
-    ${L.nw+L.nc||L.wake!=null?`<div class="hint" style="margin-top:8px">Learned so far: ${[L.wake!=null?'you really get up around '+f12(L.wake):'',L.aw!=null?'walking ≈ '+L.aw+' min ('+L.nw+' trip'+(L.nw>1?'s':'')+')':'',L.ac!=null?'car ≈ '+L.ac+' min ('+L.nc+')':'',L.ar!=null?'getting ready ≈ '+L.ar+' min':''].filter(Boolean).join(', ')}.</div>`:''}</section>
+    ${L.nw+L.nc||L.wake!=null?`<div class="hint" style="margin-top:8px">Learned so far: ${[L.wake!=null?'you really get up around '+f12(L.wake):'',L.aw!=null?'walking ≈ '+L.aw+' min ('+L.nw+' trip'+(L.nw>1?'s':'')+')':'',L.ac!=null?'car ≈ '+L.ac+' min ('+L.nc+')':'',L.ar!=null?'getting ready ≈ '+L.ar+' min':''].concat(places().slice(0,4).map(p=>'to '+esc(p.name)+': '+[p.walk!=null?'walk ≈ '+p.walk+' min':'',p.car!=null?'car ≈ '+p.car+' min':''].filter(Boolean).join(', '))).filter(Boolean).join('; ')}.</div>`:''}</section>
   <section class="card glass"><h3>Today's timetable <span class="r">${doneN}/${its.length} done</span></h3>
     <div class="seg">${[['all','All'],['todo','To do'],['done','Done']].map(([k,n])=>`<button data-act="filter" data-k="${k}" class="${ui.filter===k?'on':''}">${n}</button>`).join('')}</div>
     <div class="items">${shown.length?shown.map(i=>itemRow(i,d)).join(''):`<div class="empty">${its.length?'Nothing in this filter.':'Empty day. Add tasks above, or set your classes in Calendar.'}</div>`}</div></section>
@@ -698,7 +711,9 @@ Object.assign(A,{
     const its=itemsFor(d),cls=its.find(i=>i.kind==='class'&&!i.done&&i.start+i.dur>n);let floor=n,urgent=false;
     if(cls){const slack=cls.start-n;
       if(slack<=0){urgent=true;lines.push(`<b>${esc(cls.title)}</b> started at ${f12(cls.start)}. <b>You are late.</b> Bath quickly and go now. Do not walk, take a car.`)}
-      else if(slack<L.ready+L.car){urgent=true;lines.push(`<b>${esc(cls.title)}</b> is at ${f12(cls.start)}, in ${dur(slack)}. <b>You are late.</b> Bath quickly and go. Do not walk, take a car.`)}
+      const pw=placeAvg(cls.title,'walk'),pc=placeAvg(cls.title,'car');if(pw.n>=2)L.walk=pw.avg;if(pc.n>=2)L.car=pc.avg;
+      if(slack<=0){}
+    else if(slack<L.ready+L.car){urgent=true;lines.push(`<b>${esc(cls.title)}</b> is at ${f12(cls.start)}, in ${dur(slack)}. <b>You are late.</b> Bath quickly and go. Do not walk, take a car.`)}
       else if(slack<L.ready+L.walk){urgent=true;lines.push(`<b>${esc(cls.title)}</b> is at ${f12(cls.start)}. There is no time to walk. Get ready now and take a car by ${f12(cls.start-L.car)}.`)}
       else lines.push(`<b>${esc(cls.title)}</b> is at ${f12(cls.start)}. Leave by ${f12(cls.start-L.walk)} if you walk, ${f12(cls.start-L.car)} by car.`);
       if(urgent)floor=cls.start+cls.dur;
@@ -721,9 +736,9 @@ Object.assign(A,{
   leaving(){const d=TODAY(),n=nowM();S.openTrip={date:d,leave:n};if(D(d).firstLeave==null)D(d).firstLeave=n;save();render();toast('Trip started at '+f12(n))},
   arrived(){
     const tr=S.openTrip;if(!tr)return;let mins=nowM()-tr.leave;if(tr.date!==TODAY())mins+=1440;ui.ctx={trip:Object.assign({mins:Math.max(1,mins)},tr)};
-    openSheet(`<h2>Arrived</h2><p>${dur(Math.max(1,mins))} door to door. One question:</p><div class="stack"><button class="btn wide" data-act="mode" data-m="walk">🚶 I walked</button><button class="btn wide" data-act="mode" data-m="car">🚕 I took a car</button><button class="btn ghost wide" data-act="mode" data-m="">Do not count this trip</button></div>`,true);
+    openSheet(`<h2>Arrived</h2><p>${dur(Math.max(1,mins))} door to door.</p><label class="f">WHERE DID YOU GO?</label>${chips('tplace1',[...new Set(places().map(p=>p.name).concat(S.classes.map(c=>c.title)))].slice(0,8).map(x=>[x,x]),'')}<input id="tplace" placeholder="or type the place, e.g. Campus" autocomplete="off" style="margin-top:8px"><label class="f">HOW DID YOU GET THERE?</label><div class="stack" style="margin-top:0"><button class="btn wide" data-act="mode" data-m="walk">🚶 I walked</button><button class="btn wide" data-act="mode" data-m="car">🚕 I took a car</button><button class="btn ghost wide" data-act="mode" data-m="">Do not count this trip</button></div>`,true);
   },
-  mode(el){const t=ui.ctx.trip,m=el.dataset.m;if(m&&t.mins<300)S.trips.push({date:t.date,leave:t.leave,mins:t.mins,mode:m});S.openTrip=null;ui.ctx=null;if(m)toast('Learned: '+(m==='walk'?'walk ':'car ')+t.mins+' min');after()},
+  mode(el){const t=ui.ctx.trip,m=el.dataset.m,place=val('tplace')||chipVals('tplace1')[0]||'';if(m&&t.mins<300)S.trips.push({date:t.date,leave:t.leave,mins:t.mins,mode:m,place});S.openTrip=null;ui.ctx=null;if(m){const a=placeAvg(place,m);toast(place?`Learned: ${m==='walk'?'walking':'car'} to ${place} ≈ ${a.avg} min (${a.n} trip${a.n>1?'s':''})`:'Learned: '+(m==='walk'?'walk ':'car ')+t.mins+' min')}after()},
   review(){reviewQueue(S.tasks.filter(t=>t.date<TODAY()&&!t.done&&!t.state),TODAY(),'today')},
   reviewToday(){reviewQueue(S.tasks.filter(t=>t.date===TODAY()&&!t.done&&!t.state),addDays(TODAY(),1),'tomorrow')},
   streaks(){
@@ -772,11 +787,12 @@ function daySheet(date){
     h+=`<div class="flipwrap"><div class="flip" id="flip">
       <div class="face front"><div class="hint" style="color:#5b6080">${DOW[pd(date).getDay()].toUpperCase()}</div><div class="big">${pd(date).getDate()}</div><h3>${MON[pd(date).getMonth()]}</h3>
         <div class="ring" style="--p:${pct}" data-l="${dn.length}/${real.length}"></div>${R.photo?`<img class="ph" data-ph="${R.photo.id}" alt="">`:''}
-        <div style="margin-top:6px;font-weight:700">${q==='good'?'🟢 Good day':q==='okay'?'🟡 Okay day':q==='missed'?'🔴 Missed day':'⚪ Nothing logged'}</div>
+        <div style="margin-top:6px;font-weight:700">${QLABEL[q]}</div>
         <div class="mini">${BL.map(b=>`<div>${b.ic} ${b.n.split(' ')[0]} · ${dur(blockMin(date,b.k))}<div class="bar"><b style="width:${Math.min(100,blockMin(date,b.k)/b.full*100)}%"></b></div></div>`).join('')}
           <div>😴 Sleep · ${R.sleep?dur(R.sleep):'not logged'}</div><div>💧 Water · ${R.water} ml</div><div>💰 Spent · ${cedi(R.spent)}</div><div>🍽️ Food · ${R.meals.length} logged</div></div><span class="tap">tap or swipe to flip ↻</span></div>
       <div class="face back"><h3 style="font-size:19px;margin-bottom:6px">The full record</h3>
-        <div><b>Woke:</b> ${R.day.up!=null?f12(R.day.up):'not logged'} · <b>Sleep:</b> ${R.sleep?dur(R.sleep):'not logged'}</div>
+        ${R.day.rate?`<div><b>Claude's rating:</b> ${R.day.rate}${R.day.rateWhy?'. '+esc(R.day.rateWhy):''}</div>`:''}
+        <div><b>Woke:</b> ${R.day.up!=null?f12(R.day.up):'not logged'} · <b>Sleep:</b> ${R.sleep?dur(R.sleep):'not logged'}${S.sleep.filter(s=>s.date===date&&s.q).map(s=>' ('+s.q.toLowerCase()+')').join('')}</div>
         <div><b>Money:</b> ${R.cash==null?'balance not set':'had '+cedi(R.cash)+' at day end'}, spent ${cedi(R.spent)}</div>
         <div><b>Food:</b> ${R.meals.length?R.meals.map(m=>esc(m.food)).join(', ')+(R.kcal?' (about '+Math.round(R.kcal)+' kcal)':''):'nothing logged'}</div>
         <div><b>Water:</b> ${R.water} ml</div>
@@ -856,6 +872,9 @@ const stage=()=>{const n=S.workouts.length;let s=1;STAGE_AT.forEach((t,i)=>{if(n
 const focusFor=d=>(S.days[d]&&S.days[d].focus)||ROTA[pd(d).getDay()];
 const lightDay=d=>{const s=sleepMin(d);return s>0&&s<240};
 function prescription(ex,st,light){const v=st<=2?0:st<=4?1:2,sets=light?2:st>=4?4:3,n=Math.round(ex[4]*(st===2||st===4?1.35:st===5?1.2:1));return{name:ex[v],rx:sets+' × '+n+(ex[3]==='sec'?' sec':'')}}
+const WATER_MIN=500,WATER_MAX=4000;
+const waterHelp=id=>`<div class="dchips" style="margin-top:8px">${[1500,2000,2500,3000].map(v=>`<button type="button" data-act="fill" data-to="${id}" data-v="${v}">${v/1000} L</button>`).join('')}</div><p class="hint" style="margin-top:6px">Suggested: <b>2 to 3 litres a day</b> for most adults, nearer 3 on workout days or in the heat. I accept ${WATER_MIN} to ${WATER_MAX} ml. More than that is not needed and too much water can be harmful.</p>`;
+function waterOK(n){if(n>=WATER_MIN&&n<=WATER_MAX)return true;toast(n>WATER_MAX?'That is too much. A reasonable target is 2000 to 3000 ml, and '+WATER_MAX+' is the most I accept.':'Type a target from '+WATER_MIN+' to '+WATER_MAX+' ml. 2000 to 3000 is reasonable.');return false}
 const foodKey=s=>s.toLowerCase().replace(/\s+/g,' ').trim();
 const mealKcal=m=>{const f=S.foods[foodKey(m.food)];return f&&f.kcal?f.kcal*(m.x||1):0};
 function skipDay(){   // which weekday do you skip workouts on most
@@ -910,15 +929,15 @@ function vSleep(){
   const flags=[];for(let i=0;i<7;i++){const x=addDays(d,-i),m=sleepMin(x);if(m>0&&m<300)flags.push(`${short(x)}: only ${dur(m)}. Under 5 hours hurts focus, mood and muscle recovery.`);else if(m>570)flags.push(`${short(x)}: ${dur(m)}. Oversleeping usually means you are paying back a debt.`)}
   return topBar('Health · Sleep')+pageTitle('😴 Sleep',1)+`
   <section class="card glass center">${dialSVG(sl)}<p>${sl?(sl>=360?`You hit the 6 hour line with ${dur(sl-360)} to spare.`:`<b>${dur(360-sl)} short</b> of your 6 hour target.`):'Nothing logged for last night yet.'}</p>
-    <button class="btn wide" data-act="sleepForm">＋ Log sleep or a nap</button></section>
+    <div class="stack"><button class="btn wide" data-act="sleepForm">＋ Log sleep or a nap</button><button class="btn ghost wide" data-act="sleepPrompt">🧠 Check my sleep (via Chat with Claude)</button></div></section>
   <section class="card glass"><h3>This week <span class="r">average ${avg?dur(avg):'none yet'}</span></h3>${barsHTML(vals,wk.map(x=>DOW[pd(x).getDay()][0]),{line:6,lineLabel:'6h target',max:8,bad:v=>v>0&&v<5,fmt:v=>v?v+'h':''})}</section>
   ${flags.length?`<section class="card glass"><h3>Unhealthy days</h3><div class="warns" style="margin:0">${flags.map(x=>`<div class="warn red"><span>${x}</span></div>`).join('')}</div></section>`:''}
-  <section class="card glass"><h3>Entries</h3><div class="items">${recent.length?recent.map(s=>`<div class="it"><div class="mid"><div class="tm">${short(s.date)}${s.nap?' · nap':''}</div><div class="tt">${f12(t2m(s.start))} to ${f12(t2m(s.end))}</div></div><span class="amtr">${dur(s.mins)}</span><button class="more" data-act="sleepDel" data-id="${s.id}" aria-label="Delete">✕</button></div>`).join(''):'<div class="empty">No sleep logged yet.</div>'}</div></section>`;
+  <section class="card glass"><h3>Entries</h3><div class="items">${recent.length?recent.map(s=>`<div class="it"><div class="mid"><div class="tm">${short(s.date)}${s.nap?' · nap':''}${s.q?' · '+esc(s.q):''}</div><div class="tt">${f12(t2m(s.start))} to ${f12(t2m(s.end))}</div>${s.note?`<div class="hint">${esc(s.note)}</div>`:''}</div><span class="amtr">${dur(s.mins)}</span><button class="more" data-act="sleepDel" data-id="${s.id}" aria-label="Delete">✕</button></div>`).join(''):'<div class="empty">No sleep logged yet.</div>'}</div></section>`;
 }
 function vWater(){
   const d=TODAY(),wt=target('water',d),ml=waterMl(d),g=S.profile.glass,wk=weekOf(d),tot=sum(wk.map(waterMl));
   if(!wt)return topBar('Health · Water')+pageTitle('💧 Water',1)+`<section class="card glass"><h3>Set your daily target</h3><p class="hint">You said you would set this yourself. Type it in millilitres (2 litres = 2000).</p>
-    <label class="f">DAILY TARGET (ML)</label><input id="wtarget" type="number" inputmode="numeric" placeholder="e.g. 2000"><label class="f">SIZE OF ONE GLASS OR SACHET (ML)</label><input id="wglass" type="number" inputmode="numeric" value="${g}">
+    <label class="f">DAILY TARGET (ML)</label><input id="wtarget" type="number" inputmode="numeric" placeholder="e.g. 2000">${waterHelp('wtarget')}<label class="f">SIZE OF ONE GLASS OR SACHET (ML)</label><input id="wglass" type="number" inputmode="numeric" value="${g}">
     <div class="stack"><button class="btn wide" data-act="waterSet">Save</button></div></section>`;
   return topBar('Health · Water')+pageTitle('💧 Water',1)+`
   <section class="card glass center"><div class="hint">tap the glass · one tap = ${g} ml</div><button class="bigtap" data-act="waterAdd" aria-label="Add a glass">${glassSVG(ml/wt)}</button>
@@ -988,18 +1007,20 @@ Object.assign(A,{
       <div class="g2"><div><label class="f">FELL ASLEEP</label><input type="time" id="sstart" value="${m2t((t2m(wake)+1080)%1440)}"></div><div><label class="f">WOKE UP</label><input type="time" id="send" value="${wake}"></div></div>
       <label class="f">THE DAY YOU WOKE UP</label><input type="date" id="sdate" value="${TODAY()}" max="${TODAY()}">
       <label class="f">TYPE</label>${chips('snap1',[['0','Night sleep'],['1','Nap']],'0')}
+      <label class="f">HOW DID YOU SLEEP?</label>${chips('sq1',[['Great','😴 Great'],['OK','🙂 OK'],['Poor','😵 Poor'],['Broken','🔁 Kept waking']],'OK')}
+      <label class="f">ANYTHING TO NOTE? (optional)</label><input id="snote" placeholder="e.g. phone in bed, noise, late food" autocomplete="off">
       <div class="stack"><button class="btn wide" data-act="sleepAdd">Save</button><button class="btn ghost wide" data-act="close">Cancel</button></div>`);
   },
   sleepAdd(){
     const s=val('sstart'),e=val('send'),date=val('sdate')||TODAY();if(!s||!e){toast('Set both times');return}
     const mins=(t2m(e)-t2m(s)+1440)%1440;if(mins<5){toast('That is less than 5 minutes');return}if(mins>960){toast('Over 16 hours? Check the times');return}
-    const first=!sleepMin(date);S.sleep.push({id:uid(),date,start:s,end:e,mins,nap:chipVals('snap1')[0]==='1'});
+    const first=!sleepMin(date);S.sleep.push({id:uid(),date,start:s,end:e,mins,nap:chipVals('snap1')[0]==='1',q:chipVals('sq1')[0]||'OK',note:val('snote')});
     if(first){active(date);S.points+=5}
     const tot=sleepMin(date);done(tot<300?`Saved. ${dur(tot)} total: that is too little.`:`Saved. ${dur(tot)} total for ${short(date)}.`);
   },
   sleepDel(el){S.sleep=S.sleep.filter(s=>s.id!==el.dataset.id);save();render()},
-  waterSet(){const t=num('wtarget'),g=num('wglass');if(!(t>=200&&t<=10000)){toast('Type a target between 200 and 10000 ml');return}S.profile.waterTarget=Math.round(t);if(g>=50&&g<=2000)S.profile.glass=Math.round(g);done('Water target saved')},
-  waterEdit(){openSheet(`<h2>Water target</h2><label class="f">DAILY TARGET (ML)</label><input id="wtarget" type="number" inputmode="numeric" value="${S.profile.waterTarget||''}"><label class="f">ONE GLASS OR SACHET (ML)</label><input id="wglass" type="number" inputmode="numeric" value="${S.profile.glass}">
+  waterSet(){const t=num('wtarget'),g=num('wglass');if(!waterOK(t))return;S.profile.waterTarget=Math.round(t);if(g>=50&&g<=2000)S.profile.glass=Math.round(g);done('Water target saved')},
+  waterEdit(){openSheet(`<h2>Water target</h2><label class="f">DAILY TARGET (ML)</label><input id="wtarget" type="number" inputmode="numeric" value="${S.profile.waterTarget||''}">${waterHelp('wtarget')}<label class="f">ONE GLASS OR SACHET (ML)</label><input id="wglass" type="number" inputmode="numeric" value="${S.profile.glass}">
     <p class="hint">A monthly target set in Monthly reset takes over from the 1st of that month.</p><div class="stack"><button class="btn wide" data-act="waterSet">Save</button><button class="btn ghost wide" data-act="close">Cancel</button></div>`)},
   waterAdd(){addWater(S.profile.glass);save();render()},
   waterUndo(){const d=TODAY();S.water[d]=Math.max(0,waterMl(d)-S.profile.glass);save();render()},
@@ -1045,6 +1066,11 @@ function jarSVG(frac){const h=Math.max(0,Math.min(1,frac))*128;
   <rect x="26" y="40" width="108" height="136" rx="26" fill="rgba(255,255,255,.5)" stroke="rgba(200,160,60,.8)" stroke-width="4"/>
   <g clip-path="url(#jar)"><rect x="20" y="${(176-h).toFixed(1)}" width="120" height="${(h+2).toFixed(1)}" fill="#f4bb45"/>${[[50,160],[78,150],[106,162],[62,134],[94,130],[48,112],[80,108],[110,116],[66,88],[96,84]].filter(p=>p[1]>176-h+8).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="#fbe08c" stroke="#e0a82e" stroke-width="2"/>`).join('')}</g>
   <path d="M42 60V150" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/></svg>`}
+const NOTES=[[200,'#7b5ea7'],[100,'#2f8f83'],[50,'#b0683f'],[20,'#6c4fa0'],[10,'#3f8a4f'],[5,'#3d6fb5']],COINS=[[2,'c'],[1,'c'],[.5,'s'],[.2,'s'],[.1,'s']];
+function cediPieces(amt){let left=Math.round(amt*100);const out=[];NOTES.forEach(([v,col])=>{while(left>=v*100){out.push({t:'n',l:'₵'+v,col});left-=v*100}});COINS.forEach(([v,k])=>{while(left>=Math.round(v*100)){out.push({t:k,l:v>=1?'₵'+v:Math.round(v*100)+'p'});left-=Math.round(v*100)}});return out}
+function dropCoins(amt){const box=document.getElementById('jarfx');if(!box)return;const all=cediPieces(amt),p=all.slice(0,14);
+  box.innerHTML=p.map((x,i)=>`<span class="coin ${x.t==='n'?'n':'c '+(x.t==='s'?'s':'')}" style="left:${(x.t==='n'?50:58)+((i*37)%46)-23}px;animation-delay:${(i*.16).toFixed(2)}s;${x.col?'background:'+x.col:''}">${x.l}</span>`).join('');
+  if(all.length>14)toast('…and '+(all.length-14)+' more notes and coins');setTimeout(()=>{if(box)box.innerHTML=''},p.length*160+1200)}
 VIEWS.finances=function(){
   const cur=ymOf(TODAY());if(!ui.fm)ui.fm=cur;const ym=ui.fm,P=S.profile,st=spendStatus(ym),tc=topCat(ym),sv=S.savings,saved=savedTotal(),out=savingsOutlook();
   const list=S.spend.filter(s=>ymOf(s.date)===ym).sort((a,b)=>b.ts-a.ts),exp=S.expected.slice().sort((a,b)=>a.date<b.date?-1:1),mt=target('save',ym+'-01'),mSaved=sum(sv.items.filter(i=>ymOf(i.date)===ym).map(i=>i.amt));
@@ -1061,7 +1087,7 @@ VIEWS.finances=function(){
   <section class="card glass"><h3>Budget <span class="r">for ${ymName(ym)}</span></h3><div class="row"><input id="bamt" type="number" inputmode="decimal" placeholder="Monthly budget (GHS)" value="${S.budgets[ym]!=null?S.budgets[ym]:''}"><button class="btn" data-act="budgetSet">Save</button></div>
     <p class="hint" style="margin-top:6px">${st.b?`That is about ${cedi(st.b/dim(ym))} a day or ${cedi(st.b/dim(ym)*7)} a week.`:'Set it once; later months copy it until you change it.'}</p></section>
   <section class="card glass center"><h3 style="text-align:left">Savings jar <span class="r">${sv.target?'goal '+cedi(sv.target)+(sv.by?' by '+short(sv.by):''):'no goal yet'}</span></h3>
-    ${jarSVG(sv.target?saved/sv.target:0)}<div style="font-family:var(--serif);font-size:30px">${cedi(saved)}</div>${sv.target?`<p class="hint">${Math.min(100,Math.round(saved/sv.target*100))}% of your goal</p>`:''}
+    <div class="jarbox">${jarSVG(sv.target?saved/sv.target:0)}<div id="jarfx"></div></div><div style="font-family:var(--serif);font-size:30px">${cedi(saved)}</div>${sv.target?`<p class="hint">${Math.min(100,Math.round(saved/sv.target*100))}% of your goal</p>`:''}
     ${out?`<div class="warns" style="margin:8px 0;text-align:left"><div class="warn ${out.ok?'green':'red'}"><span>${out.txt}</span></div></div>`:''}
     ${mt?`<p class="hint">This month: ${cedi(mSaved)} of ${cedi(mt)} target (${cedi(mt/4.3)} a week).</p>`:''}
     <div class="row"><input id="jamt" type="number" inputmode="decimal" placeholder="Amount (GHS)"><button class="btn" data-act="jarAdd" data-s="1">Put in</button><button class="btn ghost" data-act="jarAdd" data-s="-1">Take out</button></div>
@@ -1080,7 +1106,7 @@ Object.assign(A,{
   spendDel(el){S.spend=S.spend.filter(s=>s.id!==el.dataset.id);save();render()},
   budgetSet(){const n=num('bamt');if(!(n>=0)){toast('Type the budget');return}S.budgets[ui.fm]=n;save();render();toast('Budget saved')},
   jarAdd(el){const n=num('jamt'),s=+el.dataset.s;if(!(n>0)){toast('Type the amount');return}if(s<0&&n>savedTotal()){toast('The jar only has '+cedi(savedTotal()));return}
-    const before=savedTotal();S.savings.items.push({id:uid(),date:TODAY(),amt:n*s,ts:Date.now()});if(s>0){active();const t=S.savings.target;if(t&&before<t&&savedTotal()>=t)addPoints(100,'savings target hit');else addPoints(5)}save();render()},
+    const before=savedTotal();S.savings.items.push({id:uid(),date:TODAY(),amt:n*s,ts:Date.now()});if(s>0){active();const t=S.savings.target;if(t&&before<t&&savedTotal()>=t)addPoints(100,'savings target hit');else addPoints(5)}save();render();if(s>0)dropCoins(n)},
   jarGoal(){openSheet(`<h2>Savings goal</h2><label class="f">TARGET AMOUNT (GHS)</label><input id="jt" type="number" inputmode="decimal" value="${S.savings.target||''}"><label class="f">REACH IT BY (optional)</label><input id="jb" type="date" value="${S.savings.by||''}" min="${TODAY()}">
     <div class="stack"><button class="btn wide" data-act="jarGoalSave">Save</button><button class="btn ghost wide" data-act="close">Cancel</button></div>`)},
   jarGoalSave(){const n=num('jt');if(!(n>0)){toast('Type the target');return}S.savings.target=n;S.savings.by=val('jb');done('Savings goal saved')},
@@ -1274,10 +1300,11 @@ Object.assign(A,{
 });
 
 /* ================= CONTROL ================= */
-function bestWindow(c){   // where the allowed time fits best: evening free time, after classes, ending an hour before bed
+function bestWindow(c,dow){   // where the allowed time fits best: evening free time, after classes, ending an hour before bed
   const[,we]=dayWindow(),len=Math.min(c.limit,240);let end=we-60,start=end-len;
+  if(dow!=null)S.classes.filter(k=>k.days.includes(dow)&&t2m(k.start)<end&&start<t2m(k.end)).forEach(k=>{if(t2m(k.end)+len<=we-15){start=Math.max(start,t2m(k.end));end=start+len}else{end=Math.min(end,t2m(k.start));start=end-len}});
   if(c.from&&c.to){const bf=t2m(c.from),bt=t2m(c.to);if(start<bt&&bf<end){if(bt+len<=we-30){start=bt;end=bt+len}else{end=bf;start=bf-len}}}
-  const hit=[];for(let w=0;w<7;w++)S.classes.filter(k=>k.days.includes(w)&&t2m(k.start)<end&&start<t2m(k.end)).forEach(k=>hit.push(DOW[w].slice(0,3)+' '+k.title));
+  const hit=[];if(dow==null)for(let w=0;w<7;w++)S.classes.filter(k=>k.days.includes(w)&&t2m(k.start)<end&&start<t2m(k.end)).forEach(k=>hit.push(DOW[w].slice(0,3)+' '+k.title));
   return{start:Math.max(0,start),end,hit};
 }
 const screenOn=(c,d)=>{const r=S.screen.find(x=>x.app===c.id&&x.date===d);return r?r.mins:null};
@@ -1285,10 +1312,10 @@ VIEWS.control=function(){
   const d=TODAY(),wk=[6,5,4,3,2,1,0].map(i=>addDays(d,-i));
   return topBar('Control')+pageTitle('📵 Control')+`
   <section class="card glass"><p class="hint">${esc(S.profile.assistant)} plans the limits around your timetable. Your iPhone's own Screen Time does the locking and reopening. The app cannot read Screen Time numbers, so you type them in.</p></section>
-  ${S.controls.map(c=>{const bw=bestWindow(c),vals=wk.map(x=>screenOn(c,x)||0),today=screenOn(c,d),over=vals.filter(v=>v>c.limit).length;
-    return `<section class="card glass"><h3>${esc(c.app)} <span class="r">${dur(c.limit)} a day${c.from?' · locked '+f12(t2m(c.from))+' to '+f12(t2m(c.to)):''}</span></h3>
+  ${S.controls.map(c=>{const bw=bestWindow(c,c.from?null:pd(d).getDay()),vals=wk.map(x=>screenOn(c,x)||0),today=screenOn(c,d),over=vals.filter(v=>v>c.limit).length;
+    return `<section class="card glass"><h3>${esc(c.app)} <span class="r">${dur(c.limit)} a day${c.from?' · locked '+f12(t2m(c.from))+' to '+f12(t2m(c.to)):' · locked whenever you are busy'}</span></h3>
     <div class="talk"><ul><li><b>Best hours to use it:</b> ${f12(bw.start)} to ${f12(bw.end)}. That sits in your free time, after your work blocks, and ends before bed.${bw.hit.length?' Careful: it overlaps '+bw.hit.slice(0,3).map(esc).join(', ')+'.':''}</li>
-      ${c.limit>180?`<li>${dur(c.limit)} is more than your 3 hours of free time. The extra comes out of YouTube work or learning.</li>`:''}${c.from?`<li>It locks at <b>${f12(t2m(c.from))}</b> and reopens at <b>${f12(t2m(c.to))}</b>.</li>`:''}</ul></div>
+      ${c.limit>180?`<li>${dur(c.limit)} is more than your 3 hours of free time. The extra comes out of YouTube work or learning.</li>`:''}${c.from?`<li>It locks at <b>${f12(t2m(c.from))}</b> and reopens at <b>${f12(t2m(c.to))}</b>.</li>`:`<li>Locked during classes, work blocks and sleep. Open only in your free time:</li>`}</ul>${c.from?'':[1,2,3,4,5,6,0].map(w=>{const x=bestWindow(c,w);return `<div class="kv"><span>${DOW[w]}</span><b>open ${f12(x.start)} to ${f12(x.end)}</b></div>`}).join('')}</div>
     <div class="stack"><button class="btn wide" data-act="ctlSteps" data-id="${c.id}">Show the exact Screen Time settings</button>
       ${c.from?`<button class="btn ghost wide" data-act="ctlAlert" data-id="${c.id}" data-w="lock">📅 Daily alert: time to leave ${esc(c.app)} (${f12(t2m(c.from))})</button>`:''}<button class="btn ghost wide" data-act="ctlAlert" data-id="${c.id}" data-w="end">📅 Daily alert: ${esc(c.app)} time is over (${f12(bw.end)})</button></div>
     <label class="f">TYPE TODAY'S SCREEN TIME FOR ${esc(c.app).toUpperCase()} (MINUTES)</label><div class="row"><input id="st_${c.id}" type="number" inputmode="numeric" placeholder="From Settings → Screen Time" value="${today!=null?today:''}"><button class="btn" data-act="ctlLog" data-id="${c.id}">Save</button></div>
@@ -1297,7 +1324,7 @@ VIEWS.control=function(){
     <button class="btn warn sm" data-act="ctlDel" data-id="${c.id}">Remove</button></section>`}).join('')}
   <section class="card glass"><h3>Control an app</h3><label class="f">WHAT DO YOU WANT TO CONTROL?</label><input id="capp" placeholder="e.g. Instagram" autocomplete="off">
     <label class="f">HOW LONG PER DAY, AT MOST?</label>${chips('clim1',[[30,'30 min'],[60,'1 hour'],[120,'2 hours'],[180,'3 hours']],60)}
-    <label class="f">WHEN DO YOU NOT WANT TO USE IT? (lock from, reopen at)</label><div class="g2"><input id="cfrom" type="time"><input id="cto" type="time"></div>
+    <label class="f">LOCK HOURS</label><p class="hint">Leave both empty and I plan it: locked in class, during work blocks and at night, open only in your free time. Or set your own lock from and reopen at.</p><div class="g2"><input id="cfrom" type="time"><input id="cto" type="time"></div>
     <div class="stack"><button class="btn wide" data-act="ctlAdd">Plan it</button></div></section>`;
 };
 Object.assign(A,{
@@ -1305,61 +1332,118 @@ Object.assign(A,{
     S.controls.push({id:uid(),app,limit:+(chipVals('clim1')[0]||60),from:f,to:t});save();render();toast('Planned. Now enter the Screen Time settings.')},
   ctlDel(el){S.controls=S.controls.filter(c=>c.id!==el.dataset.id);S.screen=S.screen.filter(s=>s.app!==el.dataset.id);save();render()},
   ctlLog(el){const c=S.controls.find(x=>x.id===el.dataset.id),n=num('st_'+c.id);if(!(n>=0)){toast('Type the minutes');return}const d=TODAY();S.screen=S.screen.filter(s=>!(s.app===c.id&&s.date===d));S.screen.push({app:c.id,date:d,mins:Math.round(n)});save();render();toast(n>c.limit?'Over your limit by '+dur(n-c.limit):'Saved. Within your limit.')},
-  ctlAlert(el){const c=S.controls.find(x=>x.id===el.dataset.id),lock=el.dataset.w==='lock',at=lock?t2m(c.from):bestWindow(c).end;
-    openICS(icsFor({id:'ctl'+c.id+el.dataset.w,title:(lock?'Time to leave ':'Time is over: close ')+c.app,start:at,dur:5,kind:'event'},TODAY(),{daily:true,lead:5}));toast('Opening your phone calendar…')},
+  ctlAlert(el){const c=S.controls.find(x=>x.id===el.dataset.id),lock=el.dataset.w==='lock',at=lock?t2m(c.from):bestWindow(c,c.from?null:pd(TODAY()).getDay()).end;
+    openICS(icsFor({id:'ctl'+c.id+el.dataset.w,title:(lock?'Time to leave ':'Time is over: close ')+c.app,start:Math.min(at,1434),dur:5,kind:'event'},TODAY(),{daily:true,lead:5}));toast('Opening your phone calendar…')},
   ctlSteps(el){const c=S.controls.find(x=>x.id===el.dataset.id),h=Math.floor(c.limit/60),m=c.limit%60;
     openSheet(`<h2>Screen Time settings for ${esc(c.app)}</h2><p class="hint">Do these once on your iPhone. Screen Time then enforces them every day.</p>
       <label class="f">A. THE DAILY LIMIT (${dur(c.limit).toUpperCase()})</label><div class="talk"><ol><li>Open <b>Settings</b>, then <b>Screen Time</b>. If it is off, turn it on.</li><li>Tap <b>App Limits</b>, then <b>Add Limit</b>.</li><li>Open the category that holds ${esc(c.app)} (for example Social) and tick only <b>${esc(c.app)}</b>. Tap <b>Next</b>.</li><li>Set the time to <b>${h} hr ${m} min</b>.</li><li>Turn on <b>Block at End of Limit</b>, then tap <b>Add</b>.</li></ol></div>
       ${c.from?`<label class="f">B. THE LOCKED HOURS (${f12(t2m(c.from))} TO ${f12(t2m(c.to))})</label><div class="talk"><ol><li>In <b>Screen Time</b>, tap <b>Downtime</b> and turn on <b>Scheduled</b>.</li><li>Choose <b>Every Day</b>. Set <b>From ${f12(t2m(c.from))}</b> and <b>To ${f12(t2m(c.to))}</b>.</li><li>Turn on <b>Block at Downtime</b>.</li><li>Go back and tap <b>Always Allowed</b>. Add every app you still need in those hours. Make sure <b>${esc(c.app)}</b> is <b>not</b> in the allowed list.</li></ol><p class="hint">Downtime locks every app that is not in Always Allowed, and the iPhone has one Downtime schedule. If two apps need different locked hours, use the widest window.</p></div>`:''}
-      <label class="f">${c.from?'C':'B'}. MAKE IT STICK</label><div class="talk"><ol><li>In <b>Screen Time</b>, tap <b>Lock Screen Time Settings</b> and set a passcode.</li><li>Best: let someone you trust type the passcode, so you cannot tap past the limit.</li></ol></div>
+      ${c.from?'':`<label class="f">B. LOCKED WHENEVER YOU ARE BUSY</label><div class="talk"><ol><li>In <b>Screen Time</b>, tap <b>Downtime</b> and turn on <b>Scheduled</b>.</li><li>Choose <b>Customize Days</b>. For each day set <b>From</b> = the time your free window ends, and <b>To</b> = the time it opens the next day:</li></ol>${[1,2,3,4,5,6,0].map(w=>{const x=bestWindow(c,w),nx=bestWindow(c,(w+1)%7);return `<div class="kv"><span>${DOW[w]}</span><b>From ${f12(x.end)} To ${f12(nx.start)}</b></div>`}).join('')}<ol start="3"><li>Turn on <b>Block at Downtime</b>.</li><li>Go back and tap <b>Always Allowed</b>. Add every app you still need while busy (Phone, Messages, WhatsApp, this app's Safari, Calendar). Make sure <b>${esc(c.app)}</b> is <b>not</b> in the allowed list.</li></ol><p class="hint">Downtime locks every app that is not in Always Allowed, and the iPhone gives each day one Downtime window. If your iPhone will not accept a window that long, tell Claude what it shows.</p></div>`}
+      <label class="f">C. MAKE IT STICK</label><div class="talk"><ol><li>In <b>Screen Time</b>, tap <b>Lock Screen Time Settings</b> and set a passcode.</li><li>Best: let someone you trust type the passcode, so you cannot tap past the limit.</li></ol></div>
       <p class="hint">Menu names can differ slightly between iOS versions. If one is missing, tell Claude what you see.</p><div class="stack"><button class="btn wide" data-act="close">Done</button></div>`)}
 });
 
 /* ================= CLOTHING ================= */
 const CKIND=['Top','Bottom','Shoes','Other'];
+const OCC=['Lectures','Going out','Home','Gym','Church','Work'];
 const clothKey=s=>String(s).toLowerCase().replace(/\s+/g,' ').trim();
 const clothFind=n=>S.clothes.items.find(i=>clothKey(i.name)===clothKey(n));
+const clothFix=i=>{i.goes=i.goes||[];i.occ=i.occ||[];i.desc=i.desc||'';if(i.week==null)i.week=true;return i};
 const dirty=i=>i.wears>=i.max;
+const pairs=(a,b)=>a.goes.includes(b.id)||b.goes.includes(a.id);   // a link works both ways
+const fits=(i,occ)=>!i.occ.length||i.occ.includes(occ);
 function outfitLine(p){return p.outfit.join(' + ')}
+function dayOcc(date){const C=S.clothes;if(C.occ&&C.occ[date])return C.occ[date];const its=itemsFor(date);
+  if(its.some(i=>i.kind==='class'))return'Lectures';if(its.some(i=>i.task&&/gym/i.test(i.title)))return'Gym';if(its.some(i=>i.task&&i.kind==='event'))return'Going out';return'Home'}
+function planWeek(){   // Drizzy plans from your pairings, the occasion of each day and the wears left
+  const C=S.clothes,d=TODAY(),wk=[0,1,2,3,4,5,6].map(i=>addDays(d,i)),items=C.items.map(clothFix).filter(i=>i.week),left={},short=[];
+  items.forEach(i=>left[i.id]=Math.max(0,i.max-i.wears));let prev=[];
+  wk.forEach(date=>{
+    if(C.plan[date]&&C.plan[date].worn){prev=C.plan[date].outfit;return}
+    const occ=dayOcc(date),ok=k=>items.filter(i=>i.kind===k&&left[i.id]>0&&fits(i,occ)),tops=ok('Top'),bots=ok('Bottom'),shoes=ok('Shoes');
+    const score=(i)=>(prev.some(n=>clothKey(n)===clothKey(i.name))?-5:0)+(i.occ.includes(occ)?3:0)+left[i.id];
+    let best=null;
+    tops.forEach(t=>{const linked=bots.filter(b=>pairs(t,b)),pool=linked.length?linked:(t.goes.length||bots.some(b=>b.goes.length)?[]:bots);
+      pool.forEach(b=>{const sc=score(t)+score(b)+(linked.length?4:0);if(!best||sc>best.sc)best={t,b,sc}})});
+    if(!best){const why=!tops.length?'no clean top':!bots.length?'no clean bottom':'no top and bottom that go together';short.push(`${DOW[pd(date).getDay()].slice(0,3)} ${short_(date)} (${occ}): ${why}`);delete C.plan[date];prev=[];return}
+    const out=[best.t,best.b],sh=shoes.filter(s=>!s.goes.length||pairs(s,best.t)||pairs(s,best.b)).sort((a,b)=>score(b)-score(a))[0];if(sh)out.push(sh);
+    out.forEach(i=>left[i.id]--);const first=itemsFor(date).filter(i=>i.start!=null&&!i.virt&&!i.note)[0];
+    C.plan[date]={outfit:out.map(i=>i.name),time:first&&occ!=='Home'?m2t(Math.max(0,first.start-45)):'',note:occ,worn:false};prev=C.plan[date].outfit;
+  });
+  C.short=short;return short;
+}
+const short_=d=>short(d);
 VIEWS.clothing=function(){
-  const d=TODAY(),C=S.clothes,wk=[0,1,2,3,4,5,6].map(i=>addDays(d,i)),tp=C.plan[d],needWash=C.items.filter(dirty);
+  const d=TODAY(),C=S.clothes,wk=[0,1,2,3,4,5,6].map(i=>addDays(d,i)),tp=C.plan[d],items=C.items.map(clothFix),needWash=items.filter(dirty),sh=C.short||[];
+  const nm=id=>{const x=items.find(i=>i.id===id);return x?x.name:null};
   return topBar('Clothing')+pageTitle('👕 Clothing')+`
-  <section class="card glass"><h3>Today's outfit <span class="r">${DOW[pd(d).getDay()]}</span></h3>${tp?`<div class="talk"><b>${esc(outfitLine(tp))}</b>${tp.time?'<br><span class="hint">Put it on by '+f12(t2m(tp.time))+'</span>':''}${tp.note?'<br><span class="hint">'+esc(tp.note)+'</span>':''}</div>
-    <div class="stack">${tp.worn?'<p class="hint">Marked as worn ✓</p>':`<button class="btn wide" data-act="clWorn" data-d="${d}">I wore this ✓</button>`}</div>`:'<p class="hint">No outfit planned for today. Plan your week below.</p>'}
+  <section class="card glass"><h3>Today's outfit <span class="r">${DOW[pd(d).getDay()]}</span></h3>${tp?`<div class="talk"><b>${esc(outfitLine(tp))}</b>${tp.time?'<br><span class="hint">Put it on by '+f12(t2m(tp.time))+'</span>':''}${tp.note?'<br><span class="hint">For: '+esc(tp.note)+'</span>':''}</div>
+    <div class="stack">${tp.worn?'<p class="hint">Marked as worn ✓</p>':`<button class="btn wide" data-act="clWorn" data-d="${d}">I wore this ✓</button>`}</div>`:'<p class="hint">No outfit planned for today. Add your clothes, then plan the week.</p>'}
     ${needWash.length?`<div class="warns" style="margin:10px 0 0"><div class="warn"><span><b>Needs washing:</b> ${needWash.map(i=>esc(i.name)).join(', ')}.</span></div></div>`:''}</section>
-  <section class="card glass"><h3>How my clothes work</h3><p class="hint">Explain your rules once, in your own words: what goes with what, what is for class, what is for home, what you never mix.</p>
-    <textarea id="clrules" placeholder="e.g. Blue shirts go with black trousers. White sneakers go with everything. No shorts to class.">${esc(C.rules)}</textarea><div class="stack"><button class="btn ghost wide" data-act="clRules">Save my rules</button></div></section>
-  <section class="card glass"><h3>Plan my week <span class="r">${short(wk[0])} to ${short(wk[6])}</span></h3>
-    <ol style="margin:0 0 8px;padding-left:20px"><li>Lay out the clothes you want to wear this week and take one picture.</li><li>Tap the button, copy the prompt, and send it to Claude <b>with the picture attached</b>.</li><li>Paste Claude's reply back in Chat with Claude.</li></ol>
-    <button class="btn wide" data-act="clPrompt">🧠 Make this week's outfit prompt</button>
-    <div class="items">${wk.map(x=>{const p=C.plan[x];return `<div class="it ${p&&p.worn?'done':''}" style="align-items:flex-start"><div class="mid"><div class="tm">${DOW[pd(x).getDay()]} ${short(x)}${p&&p.time?' · by '+f12(t2m(p.time)):''}</div><div class="tt wrap" style="text-decoration:none">${p?esc(outfitLine(p)):'<span class="hint">not planned</span>'}</div>${p&&p.note?`<div class="hint">${esc(p.note)}</div>`:''}</div>${p&&!p.worn&&x<=d?`<button class="btn sm" data-act="clWorn" data-d="${x}">Worn</button>`:''}</div>`}).join('')}</div></section>
-  <section class="card glass"><h3>My clothes <span class="r">${C.items.length} item${C.items.length===1?'':'s'}</span></h3>
-    <div class="items">${C.items.length?C.items.map(i=>`<div class="it"><div class="mid"><div class="tm">${i.kind}${i.colour?' · '+esc(i.colour):''} · worn ${i.wears} of ${i.max}${dirty(i)?'<span class="chip k-deadline">wash it</span>':''}</div><div class="tt">${esc(i.name)}</div><div class="prog ${dirty(i)?'c1':'c4'}" style="height:6px;margin-top:4px"><b style="width:${Math.min(100,i.wears/i.max*100)}%"></b></div></div>
-      ${i.wears?`<button class="btn sm ghost" data-act="clWash" data-id="${i.id}">Washed</button>`:''}<button class="more" data-act="clDel" data-id="${i.id}" aria-label="Delete">✕</button></div>`).join(''):'<div class="empty">No clothes listed yet. Add them here, or let Claude list them from your picture.</div>'}</div>
-    <label class="f">ADD AN ITEM</label><input id="clname" placeholder="e.g. Blue polo shirt" autocomplete="off"><div style="margin-top:8px">${chips('clkind1',CKIND.map(k=>[k,k]),'Top')}</div>
-    <div class="g2" style="margin-top:8px"><div><label class="f">COLOUR</label><input id="clcol" placeholder="e.g. blue" autocomplete="off"></div><div><label class="f">WEARS BEFORE IT IS DIRTY</label><input id="clmax" type="number" inputmode="numeric" value="2"></div></div>
-    <div class="stack"><button class="btn wide" data-act="clAdd">Add item</button>${C.items.some(i=>i.wears)?`<button class="btn ghost wide" data-act="clWashAll">I did laundry: everything is clean</button>`:''}</div></section>`;
+  <section class="card glass"><h3>This week <span class="r">${short(wk[0])} to ${short(wk[6])}</span></h3><p class="hint">I read your timetable to see where you will be each day. Tap a day to change what it is for, then tap Plan.</p>
+    <div class="items">${wk.map(x=>{const p=C.plan[x];return `<div class="it ${p&&p.worn?'done':''}" style="align-items:flex-start"><div class="mid"><div class="tm">${DOW[pd(x).getDay()]} ${short(x)}<span class="chip k-class">${esc(dayOcc(x))}</span>${p&&p.time?' · on by '+f12(t2m(p.time)):''}</div><div class="tt wrap" style="text-decoration:none">${p?esc(outfitLine(p)):'<span class="hint">not planned</span>'}</div></div>${p&&!p.worn&&x<=d?`<button class="btn sm" data-act="clWorn" data-d="${x}">Worn</button>`:''}<button class="more" data-act="clOcc" data-d="${x}" aria-label="Change">⋯</button></div>`}).join('')}</div>
+    ${sh.length?`<div class="warns" style="margin:10px 0 0"><div class="warn red"><span><b>Not enough clothes for the plan.</b> ${sh.map(esc).join('; ')}. Add more clothes for those days, wash some, or link more tops and bottoms.</span></div></div>`:''}
+    <div class="stack"><button class="btn wide" data-act="clPlan">Plan my week</button><button class="btn ghost wide" data-act="clPrompt">🧠 Smarter plan (via Chat with Claude)</button></div></section>
+  <section class="card glass"><h3>My clothes <span class="r">${items.filter(i=>i.week).length} of ${items.length} in this week</span></h3>
+    <div class="items">${items.length?items.map(i=>`<div class="it" data-act="clOpen" data-id="${i.id}" style="align-items:flex-start;${i.week?'':'opacity:.55'}">${i.photo?`<img data-ph="${i.photo}" alt="" style="width:54px;height:66px;object-fit:cover;border-radius:10px;flex:none">`:`<span style="width:54px;height:66px;border-radius:10px;flex:none;display:grid;place-items:center;font-size:24px;background:var(--pill)">${i.kind==='Top'?'👕':i.kind==='Bottom'?'👖':i.kind==='Shoes'?'👟':'🧢'}</span>`}
+      <div class="mid"><div class="tm">${i.kind}${i.colour?' · '+esc(i.colour):''} · worn ${i.wears} of ${i.max}${dirty(i)?'<span class="chip k-deadline">wash it</span>':''}${i.week?'':'<span class="chip k-task">not this week</span>'}</div><div class="tt">${esc(i.name)}</div>
+      <div class="hint">${i.goes.map(nm).filter(Boolean).length?'Goes with: '+i.goes.map(nm).filter(Boolean).map(esc).join(', '):'No pairings yet'}${i.occ.length?' · For: '+i.occ.join(', '):''}</div></div></div>`).join(''):'<div class="empty">No clothes yet. Add each piece with a photo, a name and what it goes with.</div>'}</div>
+    <div class="stack"><button class="btn wide" data-act="clNew">＋ Add a piece of clothing</button>${items.some(i=>i.wears)?`<button class="btn ghost wide" data-act="clWashAll">I did laundry: everything is clean</button>`:''}</div></section>
+  <section class="card glass"><h3>Extra rules <span class="r">optional</span></h3><p class="hint">Anything the pairings cannot say, in your own words. Used when Claude plans.</p>
+    <textarea id="clrules" placeholder="e.g. No shorts to lectures. White sneakers go with everything.">${esc(C.rules)}</textarea><div class="stack"><button class="btn ghost wide" data-act="clRules">Save my rules</button></div></section>`;
 };
+function clothForm(i){
+  const others=S.clothes.items.filter(x=>x.id!==i.id&&x.kind!==i.kind);
+  openSheet(`<h2>${i.id?'Edit':'New'} clothing</h2>
+    ${ui.ctx.cphoto||i.photo?`<img ${ui.ctx.cphoto?`src="${ui.ctx.cphoto}"`:`data-ph="${i.photo}"`} alt="" style="width:100%;max-height:260px;object-fit:cover;border-radius:16px;display:block;margin-bottom:8px">`:''}
+    <button class="btn ghost wide" data-act="clPhoto">📷 ${ui.ctx.cphoto||i.photo?'Change':'Add'} photo</button>
+    <label class="f">GIVE IT A NAME</label><input id="clname" value="${esc(i.name||'')}" placeholder="e.g. Blue polo" autocomplete="off">
+    <label class="f">DESCRIBE IT</label><input id="cldesc" value="${esc(i.desc||'')}" placeholder="e.g. short sleeve, slim fit, has a collar" autocomplete="off">
+    <label class="f">WHAT IS IT?</label>${chips('clkind1',CKIND.map(k=>[k,k]),i.kind||'Top')}
+    <div class="g2"><div><label class="f">COLOUR</label><input id="clcol" value="${esc(i.colour||'')}" autocomplete="off"></div><div><label class="f">WEARS BEFORE IT IS DIRTY</label><input id="clmax" type="number" inputmode="numeric" value="${i.max||2}"></div></div>
+    <label class="f">IT GOES WITH (tap all that match)</label>${others.length?chips('clgoes',others.map(x=>[x.id,x.name]),(i.goes||[]).concat(S.clothes.items.filter(x=>(x.goes||[]).includes(i.id)).map(x=>x.id))):'<p class="hint">Add your other pieces first, then come back and link them.</p>'}
+    <label class="f">WEAR IT FOR (leave empty for anything)</label>${chips('clocc',OCC.map(o=>[o,o]),i.occ||[])}
+    <label class="f">THIS WEEK</label>${chips('clweek1',[['1','I want to wear it this week'],['0','Not this week']],i.week===false?'0':'1')}
+    <div class="stack"><button class="btn wide" data-act="clSave">Save</button>${i.id?`${i.wears?'<button class="btn ghost wide" data-act="clWash" data-id="'+i.id+'">Washed: clean again</button>':''}<button class="btn warn wide" data-act="clDel" data-id="${i.id}">Delete</button>`:''}<button class="btn ghost wide" data-act="close">Cancel</button></div>`);
+}
 function applyOutfits(o){
   const C=S.clothes;let ni=0,nd=0;
-  (o.items||[]).slice(0,40).forEach(x=>{if(x&&x.name&&!clothFind(x.name)){const k=String(x.kind||'other').toLowerCase();C.items.push({id:uid(),name:String(x.name).slice(0,60),kind:CKIND.find(c=>c.toLowerCase()===k)||'Other',colour:String(x.colour||x.color||'').slice(0,30),max:Math.max(1,Math.round(+x.max_wears)||2),wears:0});ni++}});
+  (o.items||[]).slice(0,40).forEach(x=>{if(x&&x.name&&!clothFind(x.name)){const k=String(x.kind||'other').toLowerCase();C.items.push(clothFix({id:uid(),name:String(x.name).slice(0,60),kind:CKIND.find(c=>c.toLowerCase()===k)||'Other',colour:String(x.colour||x.color||'').slice(0,30),max:Math.max(1,Math.round(+x.max_wears)||2),wears:0}));ni++}});
   (o.days||[]).forEach(x=>{if(x&&/^\d{4}-\d\d-\d\d$/.test(x.date||'')&&Array.isArray(x.outfit)&&x.outfit.length){C.plan[x.date]={outfit:x.outfit.map(s=>String(s).slice(0,60)).slice(0,6),time:/^\d\d:\d\d$/.test(x.time||'')?x.time:'',note:String(x.note||'').slice(0,160),worn:false};nd++}});
+  C.short=Array.isArray(o.missing)?o.missing.map(s=>String(s).slice(0,120)).slice(0,7):[];
   return{ni,nd};
 }
 Object.assign(A,{
   clRules(){S.clothes.rules=val('clrules');save();toast('Rules saved')},
-  clAdd(){const n=val('clname');if(!n){toast('Name the item');return}if(clothFind(n)){toast('You already have that item');return}const mx=num('clmax');S.clothes.items.push({id:uid(),name:n,kind:chipVals('clkind1')[0]||'Top',colour:val('clcol'),max:mx>=1?Math.round(mx):2,wears:0});save();render()},
-  clDel(el){S.clothes.items=S.clothes.items.filter(i=>i.id!==el.dataset.id);save();render()},
-  clWash(el){const i=S.clothes.items.find(x=>x.id===el.dataset.id);if(i)i.wears=0;save();render();toast('Clean again')},
+  clNew(){ui.ctx={cloth:{},cphoto:null};clothForm({})},
+  clOpen(el){const i=S.clothes.items.find(x=>x.id===el.dataset.id);if(!i)return;ui.ctx={cloth:i,cphoto:null};clothForm(clothFix(i))},
+  clPhoto(){const keep={name:val('clname'),desc:val('cldesc'),colour:val('clcol'),max:num('clmax')||2,kind:chipVals('clkind1')[0],goes:chipVals('clgoes'),occ:chipVals('clocc'),week:chipVals('clweek1')[0]!=='0'},c=ui.ctx;
+    pickImage(data=>{c.cphoto=data;ui.ctx=c;clothForm(Object.assign({},c.cloth,keep))})},
+  clSave(){
+    const n=val('clname'),c=ui.ctx,i=c.cloth,C=S.clothes;if(!n){toast('Give it a name');return}const dup=clothFind(n);if(dup&&dup.id!==i.id){toast('You already have an item with that name');return}
+    const mx=num('clmax'),isNew=!i.id,old=i.name;if(isNew){i.id=uid();i.wears=0;C.items.push(i)}
+    Object.assign(i,{name:n,desc:val('cldesc'),kind:chipVals('clkind1')[0]||'Top',colour:val('clcol'),max:mx>=1?Math.round(mx):2,goes:chipVals('clgoes'),occ:chipVals('clocc'),week:chipVals('clweek1')[0]!=='0'});
+    C.items.forEach(x=>{if(x.id!==i.id&&x.goes)x.goes=x.goes.filter(g=>g!==i.id||i.goes.includes(x.id))});   // unticking removes the link from both sides
+    if(old&&old!==n)Object.keys(C.plan).forEach(k=>{C.plan[k].outfit=C.plan[k].outfit.map(o=>clothKey(o)===clothKey(old)?n:o)});
+    const fin=()=>done(isNew?'Added: '+n:'Saved');
+    if(c.cphoto){const pid=uid(),oldp=i.photo;IDB.put(pid,c.cphoto).then(()=>{if(oldp)IDB.del(oldp).catch(()=>{});i.photo=pid;fin()}).catch(()=>{toast('Could not save the photo');fin()})}else fin();
+  },
+  clDel(el){const i=S.clothes.items.find(x=>x.id===el.dataset.id);if(!i)return;if(i.photo)IDB.del(i.photo).catch(()=>{});S.clothes.items=S.clothes.items.filter(x=>x!==i);S.clothes.items.forEach(x=>{if(x.goes)x.goes=x.goes.filter(g=>g!==i.id)});done('Deleted')},
+  clWash(el){const i=S.clothes.items.find(x=>x.id===el.dataset.id);if(i)i.wears=0;done('Clean again')},
   clWashAll(){S.clothes.items.forEach(i=>i.wears=0);save();render();toast('Everything is clean')},
   clWorn(el){const p=S.clothes.plan[el.dataset.d];if(!p||p.worn)return;p.worn=true;const now=[];p.outfit.forEach(n=>{const i=clothFind(n);if(i){i.wears++;if(dirty(i))now.push(i.name)}});active(el.dataset.d);save();render();toast(now.length?'Now needs washing: '+now.join(', '):'Marked as worn')},
+  clOcc(el){const date=el.dataset.d;ui.ctx={odate:date};openSheet(`<h2>${nice(date)}</h2><p class="hint">Where will you be? I pick clothes you marked for that.</p>${chips('clo1',OCC.map(o=>[o,o]),dayOcc(date))}<div class="stack"><button class="btn wide" data-act="clOccSave">Save</button><button class="btn ghost wide" data-act="close">Cancel</button></div>`)},
+  clOccSave(){const C=S.clothes;C.occ=C.occ||{};C.occ[ui.ctx.odate]=chipVals('clo1')[0]||'Home';done('Saved. Tap Plan my week to update the outfits.')},
+  clPlan(){const C=S.clothes,use=C.items.map(clothFix).filter(i=>i.week);if(!use.some(i=>i.kind==='Top')||!use.some(i=>i.kind==='Bottom')){toast('Add at least one top and one bottom for this week first');return}
+    const s=planWeek();save();render();toast(s.length?'Planned, but '+s.length+' day'+(s.length>1?'s are':' is')+' short of clothes':'Week planned')},
   clPrompt(){
-    const d=TODAY(),C=S.clothes,wk=[0,1,2,3,4,5,6].map(i=>addDays(d,i));if(val('clrules'))C.rules=val('clrules');
-    const sched=wk.map(x=>`- ${x} (${DOW[pd(x).getDay()]}): ${itemsFor(x).filter(i=>i.start!=null&&!String(i.id).startsWith('o:')).map(i=>m2t(i.start)+' '+i.title).join('; ')||'nothing fixed, mostly at home'}`).join('\n');
-    queuePrompt('outfit','Outfits for '+short(wk[0])+' to '+short(wk[6]),`Plan what I wear on each of the 7 days below. I am attaching ONE PICTURE of all the clothes I want to wear this week. Look at the picture, match the clothes to my rules, and give me one outfit per day with the time I should put it on (the time of my first fixed thing that day, minus about 45 minutes; leave it empty for a day at home).
-Strict rules: follow "HOW MY CLOTHES WORK" exactly. Never use an item more times than its wears left before washing. Dress for what the day holds (class, going out, home). Spread items so nothing repeats two days in a row unless I have too few.`,
-      `"items":[{"name":"short name for each item you see in the picture that is NOT already in my list","kind":"top" or "bottom" or "shoes" or "other","colour":"main colour","max_wears":2}],"days":[{"date":"YYYY-MM-DD","time":"HH:MM in 24h, or empty string","outfit":["item name","item name"],"note":"why this fits the day, max 15 words"}]`,
-      `HOW MY CLOTHES WORK (my own rules)\n${C.rules||'I have not written rules yet. Use normal good sense for matching colours.'}\n\nCLOTHES ALREADY IN MY LIST (name | kind | colour | wears left before washing)\n${C.items.length?C.items.map(i=>`- ${i.name} | ${i.kind} | ${i.colour||'?'} | ${Math.max(0,i.max-i.wears)} of ${i.max}`).join('\n'):'None listed. Build the list from the picture and return every item in "items".'}\nUse the exact names from this list in "outfit". For new items from the picture, use the same name in "items" and in "outfit". If I gave no wear limit, assume tops 1 wear, bottoms 3, shoes 7.\n\nTHE 7 DAYS AND WHAT IS FIXED ON EACH\n${sched}`);
+    const d=TODAY(),C=S.clothes,wk=[0,1,2,3,4,5,6].map(i=>addDays(d,i)),items=C.items.map(clothFix).filter(i=>i.week);if(document.getElementById('clrules'))C.rules=val('clrules');
+    if(!items.length){toast('Add your clothes for the week first');return}const nm=id=>{const x=C.items.find(i=>i.id===id);return x?x.name:null};
+    const sched=wk.map(x=>`- ${x} (${DOW[pd(x).getDay()]}), occasion: ${dayOcc(x)}; fixed times: ${itemsFor(x).filter(i=>i.start!=null&&!i.virt&&!i.note).map(i=>m2t(i.start)+' '+i.title).join('; ')||'none'}`).join('\n');
+    queuePrompt('outfit','Outfits for '+short(wk[0])+' to '+short(wk[6]),`Plan what I wear on each of the 7 days below, using ONLY the clothes in my list. Give one outfit per day (a top, a bottom, and shoes if I listed any) and the time I should put it on: about 45 minutes before my first fixed thing that day, or empty for a day at home.
+Strict rules: a top and a bottom may only be worn together if they are listed as going with each other (if an item has no pairings listed, use good colour sense). Respect what each item is for. Never use an item more times than its wears left. Avoid repeating an item two days in a row. If my clothes cannot cover a day, leave that day out of "days" and explain it in "missing" so I can add more clothes.`,
+      `"days":[{"date":"YYYY-MM-DD","time":"HH:MM in 24h, or empty string","outfit":["exact item name","exact item name"],"note":"why this fits the day, max 12 words"}],"missing":["one short line per day you could not dress, saying what kind of item I should add"]`,
+      `MY CLOTHES FOR THIS WEEK (name | kind | colour | description | goes with | wear it for | wears left)\n${items.map(i=>`- ${i.name} | ${i.kind} | ${i.colour||'?'} | ${i.desc||'-'} | ${C.items.filter(x=>x.id!==i.id&&(i.goes.includes(x.id)||(x.goes||[]).includes(i.id))).map(x=>x.name).join(', ')||'not set'} | ${i.occ.join(', ')||'anything'} | ${Math.max(0,i.max-i.wears)} of ${i.max}`).join('\n')}\n\nMY EXTRA RULES\n${C.rules||'None.'}\n\nTHE 7 DAYS\n${sched}`);
     go('claude');
   }
 });
@@ -1407,20 +1491,21 @@ Object.assign(A,{
 
 /* ================= YEAR IN DOTS ================= */
 VIEWS.dots=function(){
-  const td=TODAY(),cnt={good:0,okay:0,missed:0};let rows='';
+  const td=TODAY(),cnt={productive:0,good:0,okay:0,unproductive:0,missed:0};let rows='';
   for(let m=0;m<12;m++){const n=new Date(2027,m+1,0).getDate();let c='';for(let i=1;i<=31;i++){if(i>n){c+='<span></span>';continue}const date='2027-'+pad(m+1)+'-'+pad(i),q=date<=td?quality(date):'none';if(cnt[q]!=null&&date<td)cnt[q]++;
       c+=`<button class="${date<td||(date===td&&q!=='missed')?'q-'+q:''} ${date===td?'tdy':''}" data-act="day" data-d="${date}" aria-label="${date}"></button>`}
     rows+=`<span class="ml">${MON[m].slice(0,3)}</span><div class="dr">${c}</div>`}
   return topBar('Year in dots')+pageTitle('🟣 2027 in dots')+`
-  <section class="card glass"><div class="yd">${rows}</div><div class="legend"><span><s style="background:#58b879"></s>Good ${cnt.good}</span><span><s style="background:#f4bb45"></s>Okay ${cnt.okay}</span><span><s style="background:#e8604f"></s>Missed ${cnt.missed}</span><span><s style="background:rgba(120,130,180,.3)"></s>Not yet</span></div>
-    <p class="hint" style="margin-top:8px">One dot for every day of 2027. Good means most of your tasks and blocks were done, okay means some, missed means little or nothing. Tap a dot to open that day.${td<'2027-01-01'?' The dots start filling on 1 January.':''}</p></section>`;
+  <section class="card glass"><div class="yd">${rows}</div><div class="legend"><span><s style="background:#7a66d8"></s>Productive ${cnt.productive}</span><span><s style="background:#58b879"></s>Good ${cnt.good}</span><span><s style="background:#f4bb45"></s>Okay ${cnt.okay}</span><span><s style="background:#8d99ae"></s>Unproductive ${cnt.unproductive}</span><span><s style="background:#e8604f"></s>Missed ${cnt.missed}</span><span><s style="background:rgba(120,130,180,.3)"></s>Not yet</span></div>
+    <p class="hint" style="margin-top:8px">One dot for every day of 2027. Until a day is rated, I colour it myself: good, okay or missed, from your tasks and blocks. When Claude rates the day from everything you logged, its answer sets the colour: productive, good, okay, unproductive or missed. Tap a dot to open that day.</p>
+    <div class="stack"><button class="btn wide" data-act="ratePrompt" data-d="${td}">🧠 Rate today (via Chat with Claude)</button>${S.started&&addDays(td,-1)>=S.started&&!(S.days[addDays(td,-1)]||{}).rate?`<button class="btn ghost wide" data-act="ratePrompt" data-d="${addDays(td,-1)}">Rate yesterday</button>`:''}</div><p class="hint">${td<'2027-01-01'?' The dots start filling on 1 January.':''}</p></section>`;
 };
 
 /* ================= MONTHLY RESET ================= */
 function monthStats(ym){
   const td=TODAY(),days=[];for(let i=1;i<=dim(ym);i++){const d=ym+'-'+pad(i);if(d<=td&&(!S.started||d>=S.started))days.push(d)}
   const sl=days.map(sleepMin).filter(x=>x>0),its=[].concat(...days.map(d=>itemsFor(d).filter(i=>!i.virt)));let run=0,best=0;days.forEach(d=>{if(S.days[d]&&S.days[d].active){run++;best=Math.max(best,run)}else run=0});
-  return{n:days.length,active:days.filter(d=>S.days[d]&&S.days[d].active).length,best,good:days.filter(d=>quality(d)==='good').length,workouts:S.workouts.filter(w=>ymOf(w.date)===ym).length,
+  return{n:days.length,active:days.filter(d=>S.days[d]&&S.days[d].active).length,best,good:days.filter(d=>['good','productive'].includes(quality(d))).length,workouts:S.workouts.filter(w=>ymOf(w.date)===ym).length,
     sleepAvg:sl.length?sum(sl)/sl.length:0,waterTot:sum(days.map(waterMl)),waterAvg:days.length?sum(days.map(waterMl))/days.length:0,spent:spentIn(ym),budget:budgetFor(ym),
     saved:sum(S.savings.items.filter(i=>ymOf(i.date)===ym).map(i=>i.amt)),saveT:target('save',ym+'-01'),videos:S.videos.filter(v=>v.posted&&ymOf(v.posted)===ym).length,
     learn:sum(S.sessions.filter(s=>ymOf(s.date)===ym).map(s=>s.mins)),done:its.filter(i=>i.done).length,total:its.length};
@@ -1431,6 +1516,7 @@ VIEWS.reset=function(){
   const ym=ui.rm,st=monthStats(ym),next=ymAdd(ym,1),nt=(S.monthly[next]&&S.monthly[next].targets)||null,rev=S.monthly[ym]&&S.monthly[ym].reviewed,wks=dim(next)/7;
   const row=(a,b)=>`<div class="kv"><span>${a}</span><b>${b}</b></div>`;
   return topBar('Monthly reset')+`<div class="mhead"><h2>${ymName(ym)}</h2><button class="navb" data-act="rmon" data-n="-1" aria-label="Previous month">‹</button><button class="navb" data-act="rmon" data-n="1" aria-label="Next month">›</button></div>
+  <section class="card glass"><h3>Monthly backup <span class="r">${S.lastBackup&&ymOf(S.lastBackup)===cur?'done '+short(S.lastBackup)+' ✓':'due'}</span></h3><p class="hint">Once a month, save one file with everything in it. If the phone ever loses the app's data, Restore brings it all back.</p><button class="btn ${S.lastBackup&&ymOf(S.lastBackup)===cur?'ghost':''} wide" data-act="backup">⬇️ Make this month's backup</button></section>
   <section class="card glass"><h3>Review <span class="r">${ym===cur?'so far':rev?'reviewed ✓':'ready'}</span></h3>${st.n?
     row('Days you showed up',st.active+' of '+st.n)+row('Longest streak in the month',st.best+' days')+row('Good days',st.good)+row('Tasks done',st.done+' of '+st.total)+row('Workouts done',st.workouts)+row('Sleep average',st.sleepAvg?dur(st.sleepAvg)+' (target 6h)':'not logged')
     +row('Water',(st.waterTot/1000).toFixed(1)+' litres, '+Math.round(st.waterAvg)+' ml a day')+row('Money spent',cedi(st.spent)+(st.budget?' of '+cedi(st.budget):''))+row('Money saved',cedi(st.saved)+(st.saveT?' of '+cedi(st.saveT)+' target':''))+row('Videos posted',st.videos)+row('Learning',dur(st.learn))
@@ -1444,7 +1530,7 @@ VIEWS.reset=function(){
 };
 Object.assign(A,{
   rmon(el){ui.rm=ymAdd(ui.rm,+el.dataset.n);render()},
-  resetSave(){const next=ymAdd(ui.rm,1),t={};['water','workouts','save','videos','learn'].forEach(k=>{const n=num('t_'+k);if(n>0)t[k]=n});const b=num('t_budget');if(b>=0)S.budgets[next]=b;
+  resetSave(){if(val('t_water')!==''&&!waterOK(num('t_water')))return;const next=ymAdd(ui.rm,1),t={};['water','workouts','save','videos','learn'].forEach(k=>{const n=num('t_'+k);if(n>0)t[k]=n});const b=num('t_budget');if(b>=0)S.budgets[next]=b;
     S.monthly[next]=Object.assign(S.monthly[next]||{},{targets:t});S.monthly[ui.rm]=Object.assign(S.monthly[ui.rm]||{},{reviewed:true});if(t.water&&!S.profile.waterTarget)S.profile.waterTarget=t.water;save();render();toast('Targets set for '+ymName(next))}
 });
 
@@ -1456,6 +1542,8 @@ function snapshot(){
   L.push(`Tomorrow: ${itemsFor(addDays(d,1)).map(i=>(i.start!=null?m2t(i.start)+' ':'')+i.title).join('; ')||'empty'}.`);
   L.push('Last 7 days (date | sleep min | water ml | workout min | youtube min | learning min | tasks done/total):');
   last7.forEach(x=>{const its=itemsFor(x).filter(i=>!i.virt);L.push(`  ${x} | ${sleepMin(x)} | ${waterMl(x)} | ${blockMin(x,'workout')} | ${blockMin(x,'youtube')} | ${blockMin(x,'learning')} | ${its.filter(i=>i.done).length}/${its.length}`)});
+  const sq=S.sleep.filter(s=>s.date>=last7[0]).map(s=>`${s.date} ${s.start}-${s.end} ${s.mins}min${s.nap?' nap':''}${s.q?' '+s.q:''}${s.note?' ('+s.note+')':''}`);if(sq.length)L.push('Sleep entries: '+sq.join('; ')+'.');
+  const pl=places();if(pl.length||S.trips.length){const Lr=learned();L.push('Travel times I have measured: '+(pl.map(p=>`${p.name}: ${p.walk!=null?'walk '+p.walk+' min ('+p.nw+' trips)':''}${p.walk!=null&&p.car!=null?', ':''}${p.car!=null?'car '+p.car+' min ('+p.nc+' trips)':''}`).join('; ')||'no named places yet')+`. Overall averages: walk ${Lr.aw==null?'?':Lr.aw} min, car ${Lr.ac==null?'?':Lr.ac} min, getting ready ${Lr.ar==null?'?':Lr.ar} min.`)}
   L.push(`Water target: ${target('water',d)||'not set'} ml a day. Workouts logged in total: ${S.workouts.length} (stage ${stage()} of 5).`);
   if(S.classes.length)L.push('Weekly classes: '+S.classes.map(c=>c.title+' '+c.days.map(x=>DOW[x].slice(0,3)).join('/')+' '+c.start+'-'+c.end).join('; ')+'.');
   L.push(`Money (GHS): spent ${st.sp} this month, budget ${st.b||'not set'}; savings ${savedTotal()} of target ${S.savings.target||'not set'}${S.savings.by?' by '+S.savings.by:''}${P.cash!=null?'; cash now '+balanceAt(d):''}.`);
@@ -1507,6 +1595,7 @@ function readAnswer(txt){
   else if(o.type==='channel'){if(!(+o.subs>=0)||!(+o.views>=0))return{err:'The subscriber or view number is missing.'};addChannel(+o.subs,+o.views);msg=`Channel numbers saved: ${(+o.subs).toLocaleString()} subscribers, ${(+o.views).toLocaleString()} views.`}
   else if(o.type==='coach'){const n=tasks(o.tasks);S.chat.push({who:'d',text:String(o.answer||'')+(n?`\n\n${n} suggested task${n>1?'s':''} added to Today.`:''),ts:Date.now()});msg='Answer saved. Read it in '+tabName('text')+'.'}
   else if(o.type==='suggest'){const n=tasks(o.tasks);if(!n)return{err:'No tasks were in that answer.'};msg=`${n} suggestion${n>1?'s':''} added to Today. Add or skip each one.`}
+  else if(o.type==='dayrate'){const date=/^\d{4}-\d\d-\d\d$/.test(o.date||'')?o.date:(p&&p.date)||d,r=String(o.rating||'').toLowerCase();if(!['productive','good','okay','unproductive','missed'].includes(r))return{err:'The rating must be productive, good, okay, unproductive or missed.'};D(date).rate=r;D(date).rateWhy=String(o.reason||'').slice(0,200);msg=`${short(date)} is rated ${r}. ${D(date).rateWhy}`}
   else if(o.type==='outfit'){const r=applyOutfits(o);if(!r.nd)return{err:'No days were in that outfit plan.'};msg=`Outfits saved for ${r.nd} day${r.nd>1?'s':''}${r.ni?', and '+r.ni+' new item'+(r.ni>1?'s':'')+' added to your clothes':''}.`}
   else return{err:'I do not know the answer type "'+o.type+'".'};
   if(p){p.done=true;p.answered=Date.now()}save();return{ok:msg,type:o.type};
@@ -1516,16 +1605,22 @@ VIEWS.claude=function(){
   return topBar('Chat with Claude')+pageTitle('🧠 Chat with Claude')+`
   <section class="card glass"><p><b>${esc(S.profile.assistant)} is the memory. Claude is the brain.</b></p><ol style="margin:6px 0 0;padding-left:20px"><li>Tap <b>Copy</b> on a prompt below.</li><li>Paste it into any Claude chat and send it.</li><li>Copy Claude's whole reply.</li><li>Paste it in the box here and tap <b>Read answer</b>.</li></ol></section>
   <section class="card glass"><h3>Paste Claude's answer</h3><textarea id="cans" placeholder="Paste the reply here (it starts with DRIZZY-ANSWER)"></textarea><div class="stack"><button class="btn wide" data-act="claudeRead">Read answer</button></div></section>
-  <section class="card glass"><h3>Waiting for Claude <span class="r">${pend.length}</span></h3>${pend.length?pend.map(p=>`<div style="margin-bottom:12px"><b>${esc(p.title)}</b><pre class="prompt" id="pr_${p.id}">${esc(p.text)}</pre><div class="row"><button class="btn" style="flex:1" data-act="copy" data-src="pr_${p.id}">Copy prompt</button><button class="btn ghost" data-act="promptDel" data-id="${p.id}">Remove</button></div>${p.type==='channel'?'<p class="hint">Attach your YouTube Studio screenshot in the same message.</p>':''}</div>`).join(''):'<div class="empty">Nothing waiting. Prompts appear here when you ask for food research, goal steps, a food summary, a week of outfits, deeper suggestions, or a question in '+esc(tabName('text'))+' that needs real thinking.</div>'}</section>
+  <section class="card glass"><h3>Waiting for Claude <span class="r">${pend.length}</span></h3>${pend.length?pend.map(p=>`<div style="margin-bottom:12px"><b>${esc(p.title)}</b><pre class="prompt" id="pr_${p.id}">${esc(p.text)}</pre><div class="row"><button class="btn" style="flex:1" data-act="copy" data-src="pr_${p.id}">Copy prompt</button><button class="btn ghost" data-act="promptDel" data-id="${p.id}">Remove</button></div>${p.type==='channel'?'<p class="hint">Attach your YouTube Studio screenshot in the same message.</p>':''}</div>`).join(''):'<div class="empty">Nothing waiting. Prompts appear here when you ask for food research, goal steps, a food summary, a sleep check, a day rating, a week of outfits, deeper suggestions, or a question in '+esc(tabName('text'))+' that needs real thinking.</div>'}</section>
   <section class="card glass"><h3>Ask Claude anything about your data</h3><textarea id="cq" placeholder="e.g. Why do I keep missing my learning block, and what should I change?"></textarea><div class="stack"><button class="btn ghost wide" data-act="claudeAsk">Make a prompt for this</button></div></section>
   ${hist.length?`<section class="card glass"><h3>Answered</h3>${hist.map(p=>`<div class="kv"><span>${esc(p.title)}</span><b>${short(ds(new Date(p.answered)))}</b></div>`).join('')}</section>`:''}`;
 };
-function coachPrompt(q){return queuePrompt('coach','Question: '+q.slice(0,50),`Answer this question from me as a direct, practical coach who has read my data below. Be specific to my numbers, not generic.\nMY QUESTION: ${q}`,`"answer":"plain text, at most 120 words, no line breaks","tasks":[{"title":"optional follow-up task","why":"short reason","date":"YYYY-MM-DD","time":"HH:MM in 24h, or empty string","minutes":30}]`)}
+const COACH=`"answer":"plain text, at most 120 words, no line breaks","tasks":[{"title":"optional follow-up task","why":"short reason","date":"YYYY-MM-DD","time":"HH:MM in 24h, or empty string","minutes":30}]`;
+function coachPrompt(q){return queuePrompt('coach','Question: '+q.slice(0,50),`Answer this question from me as a direct, practical coach who has read my data below. Be specific to my numbers, not generic. If the data does not hold the answer, say what I should log.\nMY QUESTION: ${q}`,COACH)}
 Object.assign(A,{
   claudeRead(){const t=val('cans');if(!t){toast('Paste the reply first');return}const r=readAnswer(t);if(r.err){openSheet(`<h2>Could not read that</h2><p>${esc(r.err)}</p><div class="stack"><button class="btn wide" data-act="close">OK</button></div>`);return}
-    render();openSheet(`<h2>Got it ✓</h2><p>${esc(r.ok)}</p><div class="stack">${r.type==='coach'?`<button class="btn wide" data-act="goto" data-k="text">Read the answer</button>`:r.type==='suggest'?`<button class="btn wide" data-act="goto" data-k="today">See them on Today</button>`:r.type==='outfit'?`<button class="btn wide" data-act="goto" data-k="clothing">See the outfits</button>`:r.type==='food'||r.type==='daysum'?`<button class="btn wide" data-act="goto" data-k="health" data-sub="meals">Open Meals</button>`:''}<button class="btn ghost wide" data-act="close">Close</button></div>`)},
+    render();openSheet(`<h2>Got it ✓</h2><p>${esc(r.ok)}</p><div class="stack">${r.type==='coach'?`<button class="btn wide" data-act="goto" data-k="text">Read the answer</button>`:r.type==='suggest'?`<button class="btn wide" data-act="goto" data-k="today">See them on Today</button>`:r.type==='dayrate'?`<button class="btn wide" data-act="goto" data-k="dots">See the dots</button>`:r.type==='outfit'?`<button class="btn wide" data-act="goto" data-k="clothing">See the outfits</button>`:r.type==='food'||r.type==='daysum'?`<button class="btn wide" data-act="goto" data-k="health" data-sub="meals">Open Meals</button>`:''}<button class="btn ghost wide" data-act="close">Close</button></div>`)},
   claudeAsk(){const q=val('cq');if(!q){toast('Type your question');return}coachPrompt(q);render();toast('Prompt ready. Tap Copy.')},
   promptDel(el){S.prompts=S.prompts.filter(p=>p.id!==el.dataset.id);save();render()},
+  sleepPrompt(){if(!S.sleep.length){toast('Log some sleep first');return}queuePrompt('coach','Check my sleep',`Analyse my sleep from the entries below: the times I fall asleep and wake, how long, how well, and my notes. Tell me what pattern you see, what it is doing to my energy and training, and the 2 or 3 changes that would help most. My target is 6 hours.`,COACH,'ALL MY RECENT SLEEP ENTRIES\n'+S.sleep.slice().sort((a,b)=>a.date<b.date?-1:1).slice(-30).map(s=>`- ${s.date}: ${s.start} to ${s.end}, ${s.mins} min${s.nap?', nap':''}, quality: ${s.q||'not given'}${s.note?', note: '+s.note:''}`).join('\n'));go('claude')},
+  ratePrompt(el){const date=el.dataset.d,R=dayRecord(date),its=itemsFor(date).filter(i=>!i.virt);
+    queuePrompt('dayrate','Rate my day: '+short(date),`Rate this one day of mine honestly, from the data below. Choose exactly one rating: "productive" (I did the important things and most of my plan), "good" (solid, most things done), "okay" (some done), "unproductive" (I was active but achieved little that matters), or "missed" (almost nothing done). Judge against my daily plan and what I had scheduled.`,
+      `"date":"${date}","rating":"productive" or "good" or "okay" or "unproductive" or "missed","reason":"one sentence, max 25 words"`,
+      `THE DAY TO RATE: ${nice(date)}\n- Tasks done: ${its.filter(i=>i.done).map(i=>i.title).join('; ')||'none'}\n- Tasks not done: ${its.filter(i=>!i.done).map(i=>i.title).join('; ')||'none'}\n- Time blocks (minutes): workout ${blockMin(date,'workout')} of 30, YouTube and projects ${blockMin(date,'youtube')} of 240, learning ${blockMin(date,'learning')} of 120, free time ${blockMin(date,'free')}\n- Woke at: ${R.day.up!=null?m2t(R.day.up):'not logged'} (planned ${S.profile.wake}); sleep ${R.sleep} min\n- Water ${R.water} ml; food logged: ${R.meals.map(m=>m.food).join(', ')||'none'}\n- Money spent: GHS ${R.spent}\n- Learning sessions: ${R.sessions.map(s=>s.subject+' '+s.mins+' min'+(s.note?' ('+s.note+')':'')).join('; ')||'none'}\n- Screen time typed in: ${S.screen.filter(s=>s.date===date).map(s=>{const c=S.controls.find(x=>x.id===s.app);return (c?c.app:'app')+' '+s.mins+' min'}).join('; ')||'none'}\n- Habit slips that day: ${S.habits.map(h=>h.slips.filter(s=>ds(new Date(s.ts))===date).length?h.name:'').filter(Boolean).join(', ')||'none'}`,{date});go('claude')},
   foodPrompt(){const un=[];S.meals.forEach(m=>{const k=foodKey(m.food);if(!S.foods[k]&&!un.some(u=>u.k===k))un.push({k,food:m.food,qty:m.qty})});if(!un.length){toast('Every food is already researched');return}
     queuePrompt('food','Food research: '+un.length+' food'+(un.length>1?'s':''),`Research each food below. For each one give an honest calorie estimate for the portion I ate, its health benefits, what it does in my body, and whether I should eat more of it, less of it, or it is fine, given my training plan.`,
       `"foods":[{"name":"copy the food name exactly as I wrote it","kcal":number for the portion listed,"benefits":"max 15 words","effect":"what it does in my body, max 15 words","verdict":"more" or "less" or "fine","why":"one short sentence of advice"}]`,
@@ -1561,9 +1656,10 @@ function drizzy(raw){
   if((m=t.match(/(?:learned|learnt|studied|study|read)\s+(.+?)\s+(?:for\s+)?(\d+(?:\.\d+)?)\s*(hours?|hrs?|h|minutes?|mins?|m)\b/))){const mins=Math.round(parseFloat(m[2])*(/^h/.test(m[3])?60:1)),sub=m[1].replace(/^(some|my)\s+/,'');const subj=S.subjects.find(s=>s.toLowerCase()===sub)||sub.charAt(0).toUpperCase()+sub.slice(1);addSession(subj,mins,'');return `Logged ${dur(mins)} of ${subj}. Learning today: ${dur(blockMin(d,'learning'))} of 2h.`}
   if((m=raw.match(/^(?:note|save note|remember|keep)[:\s]+(.+)/i))){S.notes.push({id:uid(),text:m[1].trim(),date:'',time:'',made:Date.now(),done:false});return 'Saved in Notes.'}
   if(/\b(i'?m up|i am up|just woke|woke up|i'?m awake)\b/.test(t)){A.up();closeSheet();return (S.days[d].upMsg||[]).map(x=>x.replace(/<[^>]+>/g,'')).join('\n')}
+  if((m=t.match(/how long.*?(?:\bget to\b|\breach\b|\bto\b)\s+(?:the\s+|my\s+)?([a-z0-9 ]+?)\s*(?:\?|$| by | on foot| walking)/))){const q=m[1].trim().replace(/^.*\bto\s+/,''),w=placeAvg(q,'walk'),c=placeAvg(q,'car');if(w.n||c.n)return `To ${q}: ${[w.n?'walking takes about '+w.avg+' min ('+w.n+' trip'+(w.n>1?'s':'')+')':'',c.n?'by car about '+c.avg+' min ('+c.n+' trip'+(c.n>1?'s':'')+')':''].filter(Boolean).join(', ')}.`;return null}
   if(/^(why|should i|how (can|do|should|could) i|what should|can you (explain|advise)|advise|give me advice|help me|explain|is it (ok|good|bad)|what do you think|analy[sz]e|review my)/.test(t)&&!/\b(now|next|today)\b/.test(t))return null;
   if(/water|drink|hydrat/.test(t)){const wt=target('water',d),wk=weekOf(d);return `Water today: ${waterMl(d)} ml${wt?' of '+wt+' ml ('+Math.max(0,wt-waterMl(d))+' left)':' (no target set yet)'}. This week: ${(sum(wk.map(waterMl))/1000).toFixed(1)} litres.`}
-  if(/sle(e|p)t?|nap/.test(t)){const wk=[0,1,2,3,4,5,6].map(i=>sleepMin(addDays(d,-i))).filter(x=>x>0);return `Last night: ${sleepMin(d)?dur(sleepMin(d)):'not logged'}. ${wk.length?'Average over your last '+wk.length+' logged days: '+dur(sum(wk)/wk.length)+'.':''} Target is 6 hours.`}
+  if(/sle(e|p)t?|nap/.test(t)){const wk=[0,1,2,3,4,5,6].map(i=>sleepMin(addDays(d,-i))).filter(x=>x>0);const lq=S.sleep.filter(s=>s.date===d&&s.q).map(s=>s.q.toLowerCase()).join(', ');return `Last night: ${sleepMin(d)?dur(sleepMin(d))+(lq?' ('+lq+')':''):'not logged'}. ${wk.length?'Average over your last '+wk.length+' logged days: '+dur(sum(wk)/wk.length)+'.':''} Target is 6 hours.`}
   if(/streak/.test(t))return 'Your streaks:\n'+(myStreaks().map(s=>`${s.ic} ${s.n}: ${s.v} day${s.v===1?'':'s'}`).join('\n')||'none chosen')+'\nBlocks: '+BL.map(b=>b.n+' '+blockStreak(b)).join(', ')+'.';
   if(/point|level|reward|badge/.test(t))return `${S.points} points, level ${level()}. ${LEVEL-S.points%LEVEL} points to level ${level()+1}. Badges: ${Object.keys(S.badges).length} of ${BADGES.length}. Rewards unlocked and unclaimed: ${S.rewards.filter(r=>!r.claimed&&rewardOpen(r)).map(r=>r.name).join(', ')||'none'}.`;
   if(/sav(e|ing)|jar/.test(t)){const o=savingsOutlook();return `Savings jar: ${cedi(savedTotal())}${S.savings.target?' of '+cedi(S.savings.target):''}. ${o?o.txt:'No savings goal set yet.'}`}
@@ -1629,7 +1725,7 @@ VIEWS.settings=function(){
 };
 const WIZ=[
   ()=>`<h2>Which streaks do you want to keep?</h2><p class="hint">Only the ones you pick are shown by name at the top of Today. Each Quit habit can have its own too.</p>${chips('stk',STREAKS.map(s=>[s.k,s.ic+' '+s.n]).concat(S.habits.map(h=>['h:'+h.id,'🚭 No '+h.name])),S.profile.streaks||['all','workout'])}`,
-  ()=>`<h2>Water</h2><p class="hint">How much water do you want to drink a day? Leave it empty to set it later.</p><label class="f">DAILY TARGET (ML): 2 litres = 2000</label><input id="z_water" type="number" inputmode="numeric" value="${S.profile.waterTarget||''}" placeholder="e.g. 2000"><label class="f">ONE GLASS OR SACHET (ML)</label><input id="z_glass" type="number" inputmode="numeric" value="${S.profile.glass}">`,
+  ()=>`<h2>Water</h2><p class="hint">How much water do you want to drink a day? Leave it empty to set it later.</p><label class="f">DAILY TARGET (ML): 2 litres = 2000</label><input id="z_water" type="number" inputmode="numeric" value="${S.profile.waterTarget||''}" placeholder="e.g. 2000">${waterHelp('z_water')}<label class="f">ONE GLASS OR SACHET (ML)</label><input id="z_glass" type="number" inputmode="numeric" value="${S.profile.glass}">`,
   ()=>`<h2>YouTube</h2><p class="hint">How often do you want to post? Tap the days you will upload.</p>${chips('z_days',[1,2,3,4,5,6,0].map(x=>[x,DOW[x].slice(0,3)]),S.profile.postDays)}<label class="f">CHANNEL NAME</label><input id="z_ch" value="${esc(S.profile.channel||'')}" autocomplete="off">`,
   ()=>`<h2>Habits to quit</h2><p class="hint">Which habits do you want to stop? Write your reason: I show it back to you when you are tempted. ${S.habits.length?'You already have: '+S.habits.map(h=>esc(h.name)).join(', ')+'.':''}</p><label class="f">HABIT 1</label><input id="z_h1" autocomplete="off"><input id="z_r1" placeholder="Your reason" style="margin-top:6px" autocomplete="off"><label class="f">HABIT 2</label><input id="z_h2" autocomplete="off"><input id="z_r2" placeholder="Your reason" style="margin-top:6px" autocomplete="off">`,
   ()=>`<h2>Money (GHS)</h2><p class="hint">Leave anything empty to set it later in Finances.</p><label class="f">HOW MUCH MONEY DO YOU HAVE RIGHT NOW?</label><input id="z_cash" type="number" inputmode="decimal" value="${S.profile.cash!=null?S.profile.cash:''}"><label class="f">BUDGET FOR THIS MONTH</label><input id="z_budget" type="number" inputmode="decimal" value="${S.budgets[ymOf(TODAY())]!=null?S.budgets[ymOf(TODAY())]:''}">
@@ -1640,7 +1736,7 @@ const WIZ=[
 function wizard(i){ui.ctx={wz:i};openSheet(`<p class="hint">Question ${i+1} of ${WIZ.length}</p>${WIZ[i]()}<div class="stack"><button class="btn wide" data-act="wizNext">${i===WIZ.length-1?'Finish':'Next'}</button><button class="btn ghost wide" data-act="wizSkip">Skip this one</button></div>`,true)}
 function wizSave(i){const P=S.profile;
   if(i===0)P.streaks=chipVals('stk');
-  if(i===1){const w=num('z_water'),g=num('z_glass');if(w>=200&&w<=10000)P.waterTarget=Math.round(w);if(g>=50&&g<=2000)P.glass=Math.round(g)}
+  if(i===1){const w=num('z_water'),g=num('z_glass');if(w>=WATER_MIN&&w<=WATER_MAX)P.waterTarget=Math.round(w);if(g>=50&&g<=2000)P.glass=Math.round(g)}
   if(i===2){P.postDays=chipVals('z_days').map(Number);P.channel=val('z_ch')}
   if(i===3)[1,2].forEach(k=>{const n=val('z_h'+k);if(n)S.habits.push({id:uid(),name:n,reason:val('z_r'+k),start:Date.now(),best:0,slips:[]})});
   if(i===4){const c=num('z_cash'),b=num('z_budget'),s=num('z_sav');if(c>=0&&c!==P.cash){P.cash=c;P.cashTs=Date.now()}if(b>=0)S.budgets[ymOf(TODAY())]=b;if(s>0){S.savings.target=s;S.savings.by=val('z_savby')}}
@@ -1655,10 +1751,10 @@ function setup(){
 Object.assign(A,{
   setupDone(){const P=S.profile;P.name=val('u_name')||'Champagne Papi';P.assistant=val('u_asst')||'Drizzy';P.wake=val('u_wake')||'06:00';P.setup=true;if(!S.started)S.started=TODAY();save();render();wizard(0)},
   setup2(){wizard(0)},
-  wizNext(){const i=ui.ctx.wz;wizSave(i);save();if(i<WIZ.length-1)wizard(i+1);else{S.profile.setup2=true;done('Setup done. Welcome, '+S.profile.name)}},
+  wizNext(){const i=ui.ctx.wz;if(i===1&&val('z_water')!==''&&!waterOK(num('z_water')))return;wizSave(i);save();if(i<WIZ.length-1)wizard(i+1);else{S.profile.setup2=true;done('Setup done. Welcome, '+S.profile.name)}},
   wizSkip(){const i=ui.ctx.wz;if(i<WIZ.length-1)wizard(i+1);else{S.profile.setup2=true;done('Setup done. Change anything later in Settings.')}},
   saveSettings(){const P=S.profile;P.name=val('s_name')||'Champagne Papi';P.assistant=val('s_asst')||'Drizzy';P.wake=val('s_wake')||'06:00';const w=num('s_water'),g=num('s_glass'),b=num('s_budget');
-    if(w>=200&&w<=10000)P.waterTarget=Math.round(w);else if(val('s_water')==='')P.waterTarget=0;if(g>=50&&g<=2000)P.glass=Math.round(g);if(b>=0)S.budgets[ymOf(TODAY())]=b;save();render();toast('Saved')},
+    if(val('s_water')==='')P.waterTarget=0;else if(waterOK(w))P.waterTarget=Math.round(w);else return;if(g>=50&&g<=2000)P.glass=Math.round(g);if(b>=0)S.budgets[ymOf(TODAY())]=b;save();render();toast('Saved')},
   backup(){
     IDB.all().catch(()=>[]).then(ph=>{const photos={};ph.forEach(([k,v])=>photos[k]=v);S.lastBackup=TODAY();save();
       const name='drizzy-backup-'+TODAY()+'.json',text=JSON.stringify({drizzyBackup:2,state:S,photos});
