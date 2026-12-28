@@ -448,6 +448,49 @@ button.tk-b{transition:transform .14s}button.tk-b:active{transform:scale(.96)}
 .hd .streaks{margin:8px -14px 0;padding:0 14px 2px}
 .dring b{margin-top:-9px}
 
+/* ================= build 8: home tabs, glow, mind map ================= */
+.htabs{display:flex;gap:3px;padding:4px;border-radius:30px;margin:0 0 14px;position:sticky;top:calc(var(--sat) + 6px);z-index:20}
+.htabs button{flex:1;min-height:40px;border-radius:26px;font-weight:700;font-size:14px;color:var(--soft)}
+.htabs button.on{background:var(--acc);color:#03170c;box-shadow:var(--glow)}
+.home .card,.home .tk,.home .chal{border-color:rgba(109,255,168,.3);box-shadow:var(--shadow),0 0 18px rgba(109,255,168,.10),inset 0 0 26px rgba(109,255,168,.05),inset 0 1px 0 rgba(255,255,255,.10)}
+.home .card h3{color:#eafff2}
+.hd h1{font-size:29px}
+.updown .btn{padding-left:10px;padding-right:10px}
+.ck{display:flex;align-items:center;gap:10px;min-height:46px;border-top:1px solid rgba(255,255,255,.07)}
+.ck:first-of-type{border-top:0}
+.ck .chk{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid rgba(109,255,168,.6);display:grid;place-items:center;font-weight:800;font-size:15px;color:#03170c;position:relative}
+.ck .chk::after{content:"";position:absolute;inset:-8px}
+.ck .chk.on{background:var(--acc);border-color:var(--acc);box-shadow:var(--glow)}
+.ck-t{flex:1;min-width:0;text-align:left;font-weight:600;font-size:14.5px;min-height:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ck-t small{display:block;font-weight:500;font-size:11.5px;color:var(--soft)}
+.ck-t.dn{color:var(--soft)}
+.ck .dots{flex:none;display:flex;gap:3px}
+.ck .dots s{width:6px;height:6px;border-radius:50%;display:block;text-decoration:none}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.nums div{background:var(--glass2);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
+.nums b{display:block;font-family:var(--serif);font-weight:500;font-size:19px;line-height:1.15}
+.nums small{font-size:10.5px;color:var(--soft);font-weight:600}
+.strip{display:flex;align-items:flex-end;gap:2px;height:44px}
+.strip i{flex:1;border-radius:2px;display:block;min-width:0}
+.wk-scroll.tall{height:calc(100vh - 430px);min-height:400px}
+.crumbs{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-bottom:4px}
+.crumbs button{min-height:34px;padding:0 12px;border-radius:20px;font-size:12px;font-weight:700;background:var(--glass2);border:1px solid var(--line);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crumbs button.on{background:rgba(109,255,168,.16);border-color:rgba(109,255,168,.6);color:var(--acc)}
+.crumbs i{font-style:normal;color:var(--soft)}
+.mapc{padding-left:6px;padding-right:6px}
+.mapc .crumbs{padding:0 8px}
+.bub.big{max-width:400px;aspect-ratio:1/1.08}
+.bb{width:80px;height:80px}
+.bb.sm{width:74px;height:74px;font-size:10px}
+.bb em{font-style:normal;font-size:19px;line-height:1.05}
+.bb small{font-size:9px;font-weight:600;color:var(--soft);line-height:1.1;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.bb span{-webkit-line-clamp:2}
+.bb.c{width:112px;height:112px;font-size:12.5px}
+.bb.c em{font-size:24px}
+.bb.c small{color:#0a3a22;font-size:9.5px;margin-top:2px}
+.bb.hot{border-color:#d8ffe8;box-shadow:0 0 22px rgba(109,255,168,.6),inset 0 0 14px rgba(109,255,168,.25)}
+.bb u{position:absolute;right:-2px;top:-2px;min-width:20px;height:20px;border-radius:10px;background:var(--acc);color:#03170c;font-size:10.5px;font-weight:800;text-decoration:none;display:grid;place-items:center;box-shadow:var(--glow)}
+
 </style>
 </head>
 <body>
@@ -463,7 +506,7 @@ button.tk-b{transition:transform .14s}button.tk-b:active{transform:scale(.96)}
 <script>
 'use strict';
 /* ================= storage ================= */
-const KEY='drizzy2027', VERSION='Full app · build 7';
+const KEY='drizzy2027', VERSION='Full app · build 8';
 /* the sixty built-in daily challenges: text | place (i = stay inside, o = go out) | level (e = easy, m = medium, d = difficult) */
 const CH0=`Compliment a complete stranger, a girl.|o|m
 Take a pretty girl's number.|o|d
@@ -733,7 +776,7 @@ const TABS=[['today','Today','☀️'],['calendar','Calendar','🗓️'],['healt
  ['content','Content','🎬'],['learning','Learning','📚'],['vision','Vision board','🖼️'],['quit','Quit','🚭'],['rewards','Rewards','🏆'],['notes','Notes','📝'],
  ['control','Control','📵'],['dots','Year in dots','🟣'],['reset','Monthly reset','🔄'],['text','Text Drizzy','💬'],['claude','Chat with Claude','🧠'],['summary','Summary for the day','🪞'],['settings','Settings','⚙️']];
 const VIEWS={};
-let ui={enter:true,wk:0,bub:null,slD:null,fx:null,tab:'today',sub:null,filter:'all',calM:null,dayOpen:null,ctx:null,lock:false,fm:null,rm:null,sumD:null,careD:null};
+let ui={enter:true,wk:0,home:'today',map:[],slD:null,fx:null,tab:'today',sub:null,filter:'all',calM:null,dayOpen:null,ctx:null,lock:false,fm:null,rm:null,sumD:null,careD:null};
 const tabName=k=>k==='text'?'Text '+S.profile.assistant:TABS.find(t=>t[0]===k)[1];
 function nav(){
   $('#brandName').textContent=S.profile.assistant.toUpperCase();
@@ -1062,46 +1105,45 @@ function itemRow(i,date){
   <button class="more" data-act="item" data-id="${i.id}" data-d="${rd}" aria-label="More">⋯</button></div>`;
 }
 VIEWS.today=function(ph){
-  const d=TODAY(),cal=calDate(),over=d<cal,day=S.days[d]||{},its=todayItems(d),doneN=its.filter(i=>i.done).length,dd=pd(d);
+  const d=TODAY(),cal=calDate(),over=d<cal,day=S.days[d]||{},its=todayItems(d),doneN=its.filter(i=>i.done).length,dd=pd(d),home=ui.home||'today';
+  const top=topBar(`${DOW[dd.getDay()]} ${dd.getDate()} ${MON[dd.getMonth()]} · ${f12(clockM())}${over?' · past midnight':''}`)+homeTabs();
+  if(home==='week')return top+`<div class="home${ui.enter?' in':''}">${plannerCard()}${weekNumbers()}</div>`;
+  if(home==='maps')return top+`<div class="home${ui.enter?' in':''}">${mapCard()}</div>`;
+  if(home==='life')return top+`<div class="home${ui.enter?' in':''}">${wheelCard()}${stripCard()}</div>`;
   const prog=(S.points%LEVEL)/LEVEL;
   const greet={morning:'Good morning',afternoon:'Good afternoon',evening:'Good evening',night:'Good night'}[ph];
   const shown=its.filter(i=>ui.filter==='all'||(ui.filter==='todo'?!i.done:i.done));
   const tm=addDays(d,1),spill=its.filter(i=>i.rdate).map(i=>i.id),tom=itemsFor(tm).filter(i=>!spill.includes(i.id)),L=learned(),w=warnings(),sg=suggestions(),vis=S.visions.filter(v=>!v.done);
-  const sub=its.length?`${doneN} of ${its.length} done today.`:'Nothing planned yet. Add your first task below.';
-  const ch=chalToday(),cs=chalStreak(),sc=scoreFor(d),scN=sc.filter(x=>x.ok).length,todo=sc.filter(x=>!x.ok).map(x=>x.n.toLowerCase()),rc=2*Math.PI*42;
+  const ch=chalToday(),cs=chalStreak(),sc=scoreFor(d),scN=sc.filter(x=>x.ok).length,rc=2*Math.PI*42;
+  const line=scN>=6?'Everything done.':scN?`Moving. ${6-scN} left today.`:'Fresh day. 6 to go.';
   const chalBox=ch?`<div class="chal"><small>CHALLENGE FOR THE DAY</small><b>${esc(ch.text)}</b><div class="row"><span class="tag">${ch.place==='inside'?'🏠 stay inside':'🚶 go out'}</span><span class="tag ${ch.level}">${ch.level}</span><span class="tag">🔥 ${cs} day${cs===1?'':'s'}</span></div>
       <div class="row" style="margin-top:8px">${ch.done?`<button class="btn sm good" data-act="chalUndo">Done ✓</button>`:`<button class="btn sm" data-act="chalDone">Done</button>`}${!ch.done&&ch.place==='out'?`<button class="btn sm ghost" data-act="chalStay">🏠 Staying in today</button>`:''}<button class="btn sm ghost" data-act="chalList" aria-label="My challenges">⋯</button></div></div>`
     :`<div class="chal"><small>CHALLENGE FOR THE DAY</small><b>Your challenge list is empty.</b><button class="btn sm" data-act="chalList">Add challenges</button></div>`;
   const upBtn=S.bed||day.up==null||over?`<button class="btn ${over&&!S.bed?'ghost':''}" style="flex:1" data-act="up">☀️ I'm up${over?' · start '+DOW[pd(cal).getDay()]:''}</button>`:`<button class="btn ghost" style="flex:1" data-act="up">Up at ${f12(day.up)} ✓</button>`;
   const bedBtn=S.bed?`<button class="btn ghost" style="flex:1" data-act="bedUndo">Not sleeping yet</button>`:`<button class="btn ${day.up!=null||over?'':'ghost'}" style="flex:1" data-act="bed">🌙 Going to sleep</button>`;
-  return topBar(`${DOW[dd.getDay()]} ${dd.getDate()} ${MON[dd.getMonth()]} · ${f12(clockM())}${over?' · past midnight':''}`)+`
-  <div class="${ui.enter?'in':''}">
+  return top+`
+  <div class="home${ui.enter?' in':''}">
   <section class="hd"><div class="hd-row">
     <button class="dring" data-act="goto" data-k="summary" aria-label="${scN} of 6 daily goals done. Open the summary for the day."><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="7"/>${scN?`<circle cx="50" cy="50" r="42" fill="none" stroke="#6dffa8" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(rc*scN/6).toFixed(1)} ${rc.toFixed(1)}" transform="rotate(-90 50 50)"/>`:''}</svg><b>${scN}</b><small>of 6</small></button>
-    <div style="min-width:0"><h1>${greet},<br>${esc(S.profile.name)}</h1><div class="sub">${esc(S.profile.assistant)}: ${sub}</div></div></div>
+    <div style="min-width:0"><div class="sub" style="margin:0 0 3px">${greet}, ${esc(S.profile.name)}</div><h1>${line}</h1><div class="sub">${esc(S.profile.assistant)}: ${its.length?`${doneN} of ${its.length} on your timetable ticked.`:'nothing on your timetable yet.'}</div></div></div>
     <div class="pills"><button class="pill" data-act="goto" data-k="rewards">⭐ ${S.points} <small>points</small></button><button class="pill" data-act="goto" data-k="rewards">Level ${level()}</button><div class="lvl" title="Progress to next level"><b style="width:${prog*100}%"></b></div>
       <div class="phases glass">${[['auto','A'],['morning','🌅'],['afternoon','☀️'],['evening','🌇'],['night','🌙']].map(([k,i])=>`<button data-act="scene" data-k="${k}" class="${S.scene===k?'on':''}" aria-label="${k}">${i}</button>`).join('')}</div></div>
     <div class="streaks">${myStreaks().filter(s=>s.k!=='workout').map(s=>`<button class="pill" data-act="streaks">${s.ic} ${esc(s.n)} <b>${s.v}</b><small>day${s.v===1?'':'s'}</small></button>`).join('')}<button class="pill" data-act="streaks">＋</button></div>
   </section>
-  ${chalBox}
-  ${w.length?`<div class="warns">${w.map(([c,h])=>`<div class="warn ${c}">${h}</div>`).join('')}</div>`:''}
-  <div class="row updown" style="margin-bottom:8px">${upBtn}${bedBtn}</div>
-  <div class="row" style="margin-bottom:14px">${S.openTrip?`<button class="btn" style="flex:1" data-act="arrived">📍 Arrived</button>`:`<button class="btn ghost" style="flex:1" data-act="leaving">🚶 Leaving</button>`}</div>
-  <section class="card glass"><h3>Daily scorecard <span class="r">${scN} of 6 done</span></h3>
-    <div class="score">${sc.map(x=>`<button data-act="score" data-k="${x.k}" class="${x.ok?'ok':''}"><i>${x.ok?'✓':x.ic}</i>${x.n}</button>`).join('')}</div>
-    <p class="hint" style="margin-top:8px"><b>${scN} of 6 done.</b> ${todo.length?'Still to do: '+todo.join(', ')+'.':'A full day. All six.'}</p></section>
+  <div class="row updown" style="margin-bottom:12px">${upBtn}${bedBtn}${S.openTrip?`<button class="btn" data-act="arrived" aria-label="Arrived">📍 Here</button>`:`<button class="btn ghost" data-act="leaving" aria-label="Leaving">🚶 Out</button>`}</div>
   ${trackers(d)}
   ${climbCard(ph)}
-  ${day.upMsg?`<section class="card glass"><h3>Straight talk <span class="r">from ${esc(S.profile.assistant)}</span></h3><div class="talk"><ul>${day.upMsg.map(x=>`<li>${x}</li>`).join('')}</ul></div></section>`:''}
-  <section class="card glass"><h3>Quick add</h3>
+  ${sixCard(d)}
+  ${top3Card(its,d)}
+  <section class="card glass"><h3>Clear your head <span class="r">quick add</span></h3>
     <div class="row"><input id="qa" placeholder='New task, e.g. "gym 5pm 1 hour"' enterkeyhint="done" autocomplete="off"><button class="btn" data-act="quick" data-d="${d}">Add</button></div>
     <div class="hint" style="margin-top:6px">No time typed? I will show your free gaps and you pick.</div></section>
+  ${chalBox}
+  ${w.length?`<div class="warns">${w.map(([c,h])=>`<div class="warn ${c}">${h}</div>`).join('')}</div>`:''}
+  ${day.upMsg?`<section class="card glass"><h3>Straight talk <span class="r">from ${esc(S.profile.assistant)}</span></h3><div class="talk"><ul>${day.upMsg.map(x=>`<li>${x}</li>`).join('')}</ul></div></section>`:''}
   <div class="blocks">${BL.map(b=>{const got=blockMin(d,b.k),s=blockStreak(b);let dots='';for(let i=6;i>=0;i--)dots+=`<s class="${blockMin(addDays(d,-i),b.k)>=b.t?'y':''}"></s>`;
     return `<button class="blk ${b.c} tilt" data-act="block" data-k="${b.k}">${got>=b.t?'<span class="ok">✓</span>':''}<span class="ic">${b.ic}</span><span class="nm">${b.n}</span><span class="amt">${dur(got)} of ${b.goal}</span>
     <span class="bar"><b style="width:${Math.min(100,got/b.full*100)}%"></b>${b.full>b.t?`<u style="left:${b.t/b.full*100}%"></u>`:''}</span><span class="ft"><span>${b.k==='workout'?'last 7 days':'🔥 '+s+' day'+(s===1?'':'s')}</span><span class="dots">${dots}</span></span></button>`}).join('')}</div>
-  ${wheelCard()}
-  ${bubbleCard()}
-  ${plannerCard()}
   ${sg.length?`<section class="card glass"><h3>${esc(S.profile.assistant)} suggests <span class="r">from what you logged</span></h3>${sg.slice(0,4).map(x=>`<div class="sug"><div class="mid">${esc(x.text)}<small>${esc(x.why)}</small></div><button class="btn sm" data-act="sugAdd" data-key="${esc(x.key)}">${x.go?'Open':'Add'}</button><button class="btn sm ghost" data-act="sugSkip" data-key="${esc(x.key)}">Skip</button></div>`).join('')}
     <button class="btn ghost wide" style="margin-top:10px" data-act="deepSuggest">🧠 Deeper suggestions (via Chat with Claude)</button></section>`:''}
   ${vis.length?`<section class="card glass"><h3>Your visions <span class="r">have you done it?</span></h3>${vis.map(v=>{const left=v.by?diffDays(v.by,d):null;return `<div class="sug"><div class="mid">🖼️ ${esc(v.title)}<small>${left==null?'no date set':left>0?left+' day'+(left>1?'s':'')+' left ('+short(v.by)+')':left===0?'due today':-left+' days overdue'}</small></div><button class="btn sm good" data-act="visDone" data-id="${v.id}">Yes, done</button></div>`}).join('')}</section>`:''}
@@ -2721,7 +2763,12 @@ function trackers(d){
     <button class="tk-b" data-act="coldTap" data-n="1" aria-label="Add a cold shower">${showerSVG(cn)}</button>
     <div class="tk-big" style="font-size:21px">${cn?cn+' today':'None yet'}</div><div class="tk-s">${cn?'No hesitation':'Tap the shower after each one'}</div>
     <div class="tk-f"><button class="rb" data-act="coldTap" data-n="-1" aria-label="Take one off">−</button><button class="pl${cn?' ok':' go'}" data-act="coldTap" data-n="1">+ 1 shower</button></div></div>`;
-  return `<div class="car" id="car" data-keep>${water}${sleep}${move}${oatc}${cold}</div><p class="swipe">Swipe sideways for sleep, workout, oatmeal and cold shower</p>`;
+  const step=(k,name,goalM,col,tip)=>{const got=blockMin(d,k),c=2*Math.PI*52,p=Math.min(1,got/goalM);
+    return `<div class="tk glass${pop(k)}"><div class="tk-h"><button data-act="block" data-k="${k}">${name} <i>›</i></button><span>goal ${dur(goalM)}</span></div>
+    <button class="tk-b" data-act="blkStep" data-k="${k}" data-n="30" aria-label="Add 30 minutes"><svg viewBox="0 0 130 130" aria-hidden="true"><circle cx="65" cy="65" r="52" fill="rgba(0,0,0,.25)" stroke="rgba(255,255,255,.13)" stroke-width="9"/>${got?`<circle cx="65" cy="65" r="52" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(c*p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 65 65)"/>`:''}<text x="65" y="63" text-anchor="middle" font-size="25" fill="#fff" style="font-family:var(--serif)">${dur(got)}</text><text x="65" y="82" text-anchor="middle" font-size="10" font-weight="700" fill="#a4c4b4">of ${dur(goalM)}</text></svg></button>
+    <div class="tk-big" style="font-size:21px">${got>=goalM?'Done':dur(goalM-got)+' to go'}</div><div class="tk-s">${tip}</div>
+    <div class="tk-f"><button class="rb" data-act="blkStep" data-k="${k}" data-n="-30" aria-label="Take 30 minutes off">−</button><button class="pl${got>=goalM?' ok':' go'}" data-act="blkStep" data-k="${k}" data-n="30">+ 30 min</button></div></div>`};
+  return `<div class="car" id="car" data-keep>${water}${sleep}${move}${oatc}${cold}${step('learning','Study',120,'#6dffa8','Tap the ring for each half hour')}${step('youtube','Busy hours',240,'#ffd166','Videos and your app')}</div><p class="swipe">Swipe sideways: sleep, workout, oatmeal, cold shower, study, busy hours</p>`;
 }
 function logWorkout(type,mins){
   const d=TODAY(),before=stage();S.workouts.push({id:uid(),date:d,type,focus:focusFor(d),stage:before,mins,light:lightDay(d)});
@@ -2799,34 +2846,6 @@ function wheelCard(){
   <p class="hint center">Tap a slice to see what it is made of.</p></section>`;
 }
 
-/* ---------- goal bubbles ---------- */
-const bubRing=(p,col)=>{const c=2*Math.PI*47;return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(c*Math.max(0,Math.min(100,p))/100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)"/></svg>`};
-function bubbleCard(){
-  const d=TODAY(),live=S.goals.filter(g=>!g.doneAt).sort((a,b)=>(a.deadline||'9')<(b.deadline||'9')?-1:1),g=ui.bub&&G(ui.bub);
-  if(ui.bub&&!g)ui.bub=null;
-  let nodes=[],centre,head;
-  if(g){const p=goalPct(g),pl=goalPlan(g),left=g.deadline?diffDays(g.deadline,d):null,todo=g.steps.filter(s=>!s.done).slice(0,4);
-    head=`<span class="r">${g.steps.filter(s=>s.done).length} of ${g.steps.length} steps done</span>`;
-    centre=`<button class="bb c" style="left:50%;top:50%" data-act="bubBack" aria-label="Back to all goals"><b>${p}%</b><span>${esc(g.title)}</span></button>`;
-    todo.forEach(s=>nodes.push(`<button class="bb st" data-act="stepTick" data-g="${g.id}" data-id="${s.id}" aria-label="Tick this step"><span>○ ${esc(s.t)}</span></button>`));
-    if(!todo.length)nodes.push(`<button class="bb st" data-act="goto" data-k="goals" data-sub="${g.id}"><span>${g.steps.length?'All steps done':'Add the steps'}</span></button>`);
-    if(left!=null)nodes.push(`<button class="bb ${left<0?'red':''}" data-act="goto" data-k="goals" data-sub="${g.id}"><b>${Math.abs(left)}</b><span>day${Math.abs(left)===1?'':'s'} ${left<0?'late':'left'}</span></button>`);
-    nodes.push(pl?`<button class="bb" data-act="goto" data-k="goals" data-sub="${g.id}"><span>${pl.slots.length}× a week, ${dur(pl.dur)}</span></button>`:`<button class="bb st" data-act="goto" data-k="goals" data-sub="${g.id}"><span>Find time for it</span></button>`);
-    nodes.push(`<button class="bb" data-act="goto" data-k="goals" data-sub="${g.id}"><span>Open the goal ›</span></button>`);
-  }else{
-    head=`<span class="r">${live.length} running</span>`;
-    centre=`<button class="bb c" style="left:50%;top:50%" data-act="goto" data-k="goals" aria-label="Open Goals"><b>2027</b><span>${esc(S.profile.name)}'s focus</span></button>`;
-    live.slice(0,live.length>7?6:7).forEach(x=>{const p=goalPct(x),dr=goalDrift(x);nodes.push(`<button class="bb ${dr?'red':''}" data-act="bubOpen" data-id="${x.id}">${bubRing(p,dr?'#ff7b6b':'#6dffa8')}<b>${p}%</b><span style="-webkit-line-clamp:2">${esc(x.title)}</span></button>`)});
-    if(live.length>7)nodes.push(`<button class="bb st" data-act="goto" data-k="goals"><b>+${live.length-6}</b><span>more</span></button>`);
-    nodes.push(`<button class="bb st" data-act="goalNew" aria-label="New goal or skill"><b>＋</b><span>new goal</span></button>`);
-  }
-  const n=nodes.length,rad=n<=4?34:37,pos=nodes.map((_,i)=>{const a=(-90+i*360/n+(g?360/n/2:0))*Math.PI/180;return[50+rad*Math.cos(a),50+rad*Math.sin(a)*.98]});
-  return `<section class="card glass"><h3>${g?'Goal':'Goal bubbles'} ${head}</h3>
-    <div class="bub${ui.bubFx?' bfx':''}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${pos.map(([x,y])=>`<line x1="50" y1="50" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(109,255,168,.4)" stroke-width=".5" stroke-dasharray="1.2 1.2"/>`).join('')}</svg>
-    ${centre}${nodes.map((h,i)=>h.replace('class="bb','style="left:'+pos[i][0].toFixed(1)+'%;top:'+pos[i][1].toFixed(1)+'%" class="bb')).join('')}</div>
-    <p class="hint center">${g?'Tap a step to tick it. Tap the middle to go back.':live.length?'Tap a goal to open it up.':'No goals yet. Tap ＋ to add your first goal or skill.'}</p></section>`;
-}
-
 /* ---------- week planner: drag a task or a session to a new day and time ---------- */
 const HH=36,WKG=30;   // pixels per hour, and the width of the hour labels
 function plannerCard(){
@@ -2844,7 +2863,7 @@ function plannerCard(){
     <div class="wk-nav"><button class="navb" data-act="wkNav" data-n="-1" aria-label="Week before">‹</button><b>${short(wk[0])} to ${short(wk[6])}${ui.wk?'':' · this week'}</b><button class="navb" data-act="wkNav" data-n="1" aria-label="Week after">›</button></div>
     ${loose.length?`<div class="hint" style="margin-bottom:4px">No time yet. Drag one into the week:</div><div class="wk-tray">${loose.map(([i])=>`<div class="wk-chip" data-drag="t:${i.id}" data-act="item" data-id="${i.id}" data-d="${i.task.date}" data-dur="${i.dur}">${esc(i.title)}</div>`).join('')}</div>`:''}
     <div class="wk-head"><span></span>${wk.map(x=>`<span class="${x===d?'td':''}">${DOW[pd(x).getDay()][0]}<b>${pd(x).getDate()}</b></span>`).join('')}</div>
-    <div class="wk-scroll" id="wks" data-keep><div class="wk-grid" id="wkg" data-ws="${ws}" style="height:${24*HH}px">${hrs}
+    <div class="wk-scroll${ui.home==='week'?' tall':''}" id="wks" data-keep><div class="wk-grid" id="wkg" data-ws="${ws}" style="height:${24*HH}px">${hrs}
       ${wk.map((x,i)=>`<div class="wk-col${x===d?' td':''}" style="left:${colL(i)};width:calc((100% - ${WKG}px) / 7)"></div>`).join('')}
       ${ti>=0?`<div class="wk-now" style="left:${colL(ti)};width:${colW};top:${(clockM()/60*HH).toFixed(1)}px"></div>`:''}
       ${blocks}<div id="wkdrop"></div></div></div>
@@ -2931,10 +2950,87 @@ Object.assign(A,{
     openSheet(`<h2>${a.ic} ${a.n}</h2><div class="center" style="font-family:var(--serif);font-size:54px;line-height:1.1;color:${a.col}">${a.v==null?'–':a.v}<span class="hint" style="font-size:14px"> ${a.v==null?'not scored yet':'out of 100'}</span></div>
       <div class="talk"><ul>${a.why.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><p class="hint">Worked out from what you logged in the last 7 days. Nothing here is a guess.</p>
       <div class="stack"><button class="btn wide" data-act="goto" data-k="${a.tab}" data-sub="${a.sub||''}">Open ${esc(tabName(a.tab))}</button><button class="btn ghost wide" data-act="close">Close</button></div>`)},
-  bubOpen(el){ui.bub=el.dataset.id;ui.bubFx=1;render()},
-  bubBack(){ui.bub=null;ui.bubFx=1;render()},
+  blkStep(el){const k=el.dataset.k,n=+el.dataset.n;if(n<0&&!blockMin(TODAY(),k))return;ui.fx={k};logBlockMin(k,n);save();render()},
   wkNav(el){ui.wk=(ui.wk||0)+ +el.dataset.n;render()},
   wkPlanMove(){const m=ui.ctx&&ui.ctx.pm;if(!m)return;const p=S.plans.find(x=>x.id===m.pid);if(!p||!p.slots[m.si])return;p.slots[m.si]={dow:m.dow,start:m2t(m.m)};done('Moved: every '+DOW[m.dow]+' at '+f12(m.m))}
+});
+
+/* ================= BUILD 8 HOME: Today / Week / Maps / Life, all built from his own data ================= */
+const HOME=[['today','Today'],['week','Week'],['maps','Maps'],['life','Life']];
+const homeTabs=()=>`<div class="htabs glass">${HOME.map(([k,n])=>`<button data-act="home" data-k="${k}" class="${(ui.home||'today')===k?'on':''}">${n}</button>`).join('')}</div>`;
+const bubRing=(p,col)=>{const c=2*Math.PI*47;return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(c*Math.max(0,Math.min(100,p))/100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)"/></svg>`};
+
+/* ---------- small cards on Today ---------- */
+function top3Card(its,d){
+  const todo=its.filter(i=>!i.done).slice(0,3);
+  return `<section class="card glass"><h3>Next up <span class="r">${its.filter(i=>i.done).length} of ${its.length} done</span></h3>
+    ${todo.length?todo.map(i=>`<div class="ck"><button class="chk" data-act="tick" data-id="${i.id}" data-d="${i.rdate||d}" aria-label="Tick ${esc(i.title)}"></button><button class="ck-t" data-act="item" data-id="${i.id}" data-d="${i.rdate||d}">${esc(i.title)}<small>${i.start!=null?f12(i.start):'any time'}</small></button></div>`).join('')
+      :`<div class="empty">${its.length?'Everything on your timetable is ticked.':'Nothing planned yet. Type a task in the box below.'}</div>`}</section>`;
+}
+function sixCard(d){
+  const sc=scoreFor(d),n=sc.filter(x=>x.ok).length,D7=[6,5,4,3,2,1,0].map(i=>addDays(d,-i)),hist=D7.map(scoreFor);
+  return `<section class="card glass"><h3>Daily six <span class="r">${n} of 6 done</span></h3>
+    ${sc.map((x,xi)=>`<div class="ck"><button class="chk${x.ok?' on':''}" data-act="score" data-k="${x.k}" aria-label="${x.n}">${x.ok?'✓':''}</button><button class="ck-t${x.ok?' dn':''}" data-act="score" data-k="${x.k}">${x.ic} ${x.n}</button><span class="dots">${hist.map(h=>`<s class="${h[xi].ok?'y':''}"></s>`).join('')}</span></div>`).join('')}
+    <p class="hint" style="margin-top:6px">Tap a circle to log it. The dots are your last 7 days.</p></section>`;
+}
+function weekNumbers(){
+  const d=TODAY(),ws=addDays(weekStart(d),7*(ui.wk||0)),wk=[0,1,2,3,4,5,6].map(i=>addDays(ws,i)).filter(x=>x<=d);
+  let tt=0,td=0;wk.forEach(x=>itemsFor(x).filter(i=>!i.virt).forEach(i=>{tt++;if(i.done)td++}));
+  const sd=wk.filter(x=>sleepMin(x)>0),N=[['Workouts',wk.filter(x=>blockMin(x,'workout')>=30).length+' of 6'],['Study',dur(sum(wk.map(x=>blockMin(x,'learning'))))],['Busy hours',dur(sum(wk.map(x=>blockMin(x,'youtube'))))],
+    ['Ticked',td+' of '+tt],['Sleep average',sd.length?dur(sum(sd.map(sleepMin))/sd.length):'none'],['Oatmeal',wk.filter(x=>!!S.oat[x]).length+' day'+(wk.filter(x=>!!S.oat[x]).length===1?'':'s')]];
+  return `<section class="card glass"><h3>The week in numbers <span class="r">${wk.length?'so far':'not started'}</span></h3><div class="nums">${N.map(([a,b])=>`<div><b>${b}</b><small>${a}</small></div>`).join('')}</div></section>`;
+}
+function stripCard(){
+  const d=TODAY(),y=+d.slice(0,4),in27=y===2027,left=in27?diffDays('2027-12-31',d):null,to=y<2027?diffDays('2027-01-01',d):null;let bars='';
+  for(let i=55;i>=0;i--){const x=addDays(d,-i),on=S.days[x]&&S.days[x].active,n=on?scoreFor(x).filter(s=>s.ok).length:0;
+    bars+=`<i style="height:${on?6+n/6*34:3}px;background:${!on?'rgba(255,255,255,.16)':n>=4?'#6dffa8':n>=2?'#ffd166':'#ff8f7d'}" title="${short(x)}: ${n} of 6"></i>`}
+  return `<section class="card glass"><h3>${in27?'2027':'Last 8 weeks'} <span class="r">${in27?left+' days left':to!=null&&to>0?'2027 starts in '+to+' day'+(to===1?'':'s'):''}</span></h3>
+    <div class="strip">${bars}</div><p class="hint" style="margin-top:8px">One bar for each of the last 56 days. Taller means more of your daily six done. Green is 4 or more.</p>
+    <button class="btn ghost wide" style="margin-top:8px" data-act="goto" data-k="dots">Open the year in dots</button></section>`;
+}
+
+/* ---------- mind map: every part of the app as bubbles you can open ---------- */
+function mapTree(){
+  const d=TODAY(),P=S.profile,st=stage(),dw=pd(d).getDay(),ym=ymOf(d),sp=spendStatus(ym),wt=target('water',d),its=todayItems(d);
+  const live=S.goals.filter(g=>!g.doneAt).sort((a,b)=>(a.deadline||'9')<(b.deadline||'9')?-1:1),vids=S.videos.filter(v=>v.stage<4),sl=sleepMin(d),cs=chalStreak();
+  const days=[1,2,3,4,5,6,0].map(w=>{const f=FOCUS[w===dw?focusFor(d):ROTA[w]];
+    return{k:'d'+w,t:DOW[w].slice(0,3),s:f.n.replace(/ day$/,''),hot:w===dw,kids:(f.rest?f.rest.map(x=>({t:x,go:['health','workouts']})):f.ex.map(e=>{const p=prescription(e,st,false);return{t:p.name,s:p.rx,go:['health','workouts']}})).concat(w===dw?[{t:'Log it ›',hot:1,go:['health','workouts']}]:[])}});
+  return{k:'root',t:esc(P.name)+"'s 2027",kids:[
+    {k:'gym',ic:'💪',t:'Gym / Workouts',s:FOCUS[focusFor(d)].n,kids:days},
+    {k:'health',ic:'💧',t:'Health',s:wt?waterMl(d)+' ml today':'water, sleep, food',kids:[
+      {t:'Water',s:wt?waterMl(d)+' of '+wt+' ml':'set a target',p:wt?waterMl(d)/wt*100:null,go:['health','water']},{t:'Sleep',s:sl?dur(sl):'not logged',go:['health','sleep']},
+      {t:'Oatmeal',s:S.oat[d]?'eaten ✓':'not yet',go:['health','oat']},{t:'Cold shower',s:(S.cold[d]||0)+' today',go:['health','cold']},{t:'Self-care',s:DOW[S.care.dow]?DOW[S.care.dow].slice(0,3)+' '+f12(t2m(S.care.time)):'',go:['health','care']},
+      {t:'Meals',s:S.meals.filter(m=>m.date===d).length+' today',go:['health','meals']},{t:'Progress photos',go:['health','photos']}]},
+    {k:'goals',ic:'🚩',t:'Goals',s:live.length+' running',kids:live.slice(0,7).map(g=>({k:'g'+g.id,t:esc(g.title),p:goalPct(g),s:goalPct(g)+'%',red:goalDrift(g),
+        kids:g.steps.filter(x=>!x.done).slice(0,5).map(x=>({t:'○ '+esc(x.t),dash:1,act:'stepTick',at:{g:g.id,id:x.id}})).concat([{t:g.deadline?Math.abs(diffDays(g.deadline,d))+' days '+(diffDays(g.deadline,d)<0?'late':'left'):'no deadline',go:['goals',g.id]},{t:'Open the goal ›',hot:1,go:['goals',g.id]}])})).concat([{t:'＋ New goal',dash:1,act:'goalNew'}])},
+    {k:'money',ic:'💰',t:'Money',s:sp.b?cedi(sp.sp)+' spent':'set a budget',kids:[
+      {t:'Budget',s:sp.b?cedi(sp.sp)+' of '+cedi(sp.b):'not set',p:sp.b?sp.sp/sp.b*100:null,red:sp.b&&sp.sp>sp.pace,go:['finances']},{t:'Log spending ›',hot:1,go:['finances']},{t:'Savings jar',go:['finances']},{t:'Rewards',s:S.points+' points',go:['rewards']}]},
+    {k:'yt',ic:'🎬',t:'YouTube',s:vids.length+' in the works',kids:vids.slice(0,6).map(v=>({t:esc(v.title),s:VSTAGE[v.stage]+(v.due?' · '+short(v.due):''),go:['content']})).concat([{t:'Busy hours',s:dur(blockMin(d,'youtube'))+' of 4h',p:blockMin(d,'youtube')/240*100,act:'block',at:{k:'youtube'}},{t:'＋ New video idea',dash:1,go:['content']}])},
+    {k:'learn',ic:'📚',t:'Learning',s:dur(blockMin(d,'learning'))+' today',kids:S.courses.slice(0,6).map(c=>({t:esc(c.subject),p:coursePct(c),s:coursePct(c)+'%',go:['learning',c.id]})).concat([{t:'Study today',s:dur(blockMin(d,'learning'))+' of 2h',p:blockMin(d,'learning')/120*100,act:'block',at:{k:'learning'}},{t:'Log a session ›',hot:1,go:['learning']},{t:'＋ Add a course',dash:1,go:['learning']}])},
+    {k:'time',ic:'🗓️',t:'My time',s:its.filter(i=>i.done).length+' of '+its.length+' ticked',kids:[
+      {t:'Week planner ›',hot:1,act:'home',at:{k:'week'}},{t:'Calendar',go:['calendar']},{t:'Clothing',s:'outfits',go:['clothing']},{t:'Control',s:'app limits',go:['control']},{t:'Notes',s:S.notes.length+' saved',go:['notes']},{t:'Monthly reset',go:['reset']}]},
+    {k:'mind',ic:'🎯',t:'Mindset',s:'🔥 '+cs+' day'+(cs===1?'':'s'),kids:[
+      {t:'Daily challenge',s:cs+' day streak',act:'chalList'},{t:'Vision board',s:S.visions.filter(v=>!v.done).length+' open',go:['vision']},
+      {t:'Quit',s:S.habits.length?S.habits.map(h=>habitDays(h)+'d').join(', '):'no habits yet',go:['quit']},{t:'Streaks',act:'streaks'},{t:'Life wheel ›',hot:1,act:'home',at:{k:'life'}},{t:'Summary for the day',go:['summary']},{t:'Chat with Claude',go:['claude']}]}]};
+}
+function mapCard(){
+  const root=mapTree();let path=(ui.map||[]).slice(),cur=root,trail=[root];
+  for(let i=0;i<path.length;i++){const n=(cur.kids||[]).find(x=>x.k===path[i]);if(!n||!n.kids){path=path.slice(0,i);break}cur=n;trail.push(n)}
+  ui.map=path;
+  const kids=cur.kids.slice(0,9),n=kids.length,rad=n<=4?33:n<=6?36:38.5,sm=n>=7;
+  const pos=kids.map((_,i)=>{const a=(-90+i*360/n)*Math.PI/180;return[50+rad*Math.cos(a),50+rad*Math.sin(a)]});
+  const attr=x=>x.kids?`data-act="mapIn" data-k="${x.k}"`:x.go?`data-act="goto" data-k="${x.go[0]}" data-sub="${x.go[1]||''}"`:x.act?`data-act="${x.act}" ${Object.entries(x.at||{}).map(([a,b])=>`data-${a}="${b}"`).join(' ')}`:'';
+  return `<section class="card glass mapc"><div class="crumbs">${trail.map((t,i)=>`<button data-act="mapTo" data-n="${i}" class="${i===trail.length-1?'on':''}">${i?t.t:'All'}</button>`).join('<i>›</i>')}</div>
+    <div class="bub big${ui.bubFx?' bfx':''}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${pos.map(([x,y])=>`<line x1="50" y1="50" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(109,255,168,.42)" stroke-width=".45" stroke-dasharray="1.2 1.2"/>`).join('')}</svg>
+    <button class="bb c" style="left:50%;top:50%" data-act="mapUp" aria-label="${path.length?'Go back':'Home of the map'}">${cur.ic?`<em>${cur.ic}</em>`:''}<span>${cur.t}</span>${path.length?'<small>‹ back</small>':'<small>tap a bubble</small>'}</button>
+    ${kids.map((x,i)=>`<button style="left:${pos[i][0].toFixed(1)}%;top:${pos[i][1].toFixed(1)}%" class="bb${sm?' sm':''}${x.red?' red':''}${x.hot?' hot':''}${x.dash?' st':''}" ${attr(x)}>${x.p!=null?bubRing(x.p,x.red?'#ff7b6b':'#6dffa8'):''}${x.ic?`<em>${x.ic}</em>`:''}<span>${x.t}</span>${x.s?`<small>${x.s}</small>`:''}${x.kids?`<u>${x.kids.length}</u>`:''}</button>`).join('')}</div>
+    <p class="hint center">${path.length?'Tap the middle to go back. A number on a bubble means it opens up.':'This is your whole 2027. Tap a bubble to open it up.'}</p></section>`;
+}
+Object.assign(A,{
+  home(el){ui.home=el.dataset.k;ui.enter=true;ui.bubFx=1;if(sheetOpen())closeSheet();if(ui.tab!=='today'){go('today');return}render();window.scrollTo(0,0)},
+  mapIn(el){ui.map=(ui.map||[]).concat(el.dataset.k);ui.bubFx=1;render()},
+  mapUp(){ui.map=(ui.map||[]).slice(0,-1);ui.bubFx=1;render()},
+  mapTo(el){ui.map=(ui.map||[]).slice(0,+el.dataset.n);ui.bubFx=1;render()}
 });
 
 /* ================= events and start ================= */
