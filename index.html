@@ -506,7 +506,7 @@ button.tk-b{transition:transform .14s}button.tk-b:active{transform:scale(.96)}
 <script>
 'use strict';
 /* ================= storage ================= */
-const KEY='drizzy2027', VERSION='Full app · build 8';
+const KEY='drizzy2027', VERSION='Full app · build 10';
 /* the sixty built-in daily challenges: text | place (i = stay inside, o = go out) | level (e = easy, m = medium, d = difficult) */
 const CH0=`Compliment a complete stranger, a girl.|o|m
 Take a pretty girl's number.|o|d
@@ -988,7 +988,10 @@ const weekFree=(b,dow,s,len)=>{const a=dow*1440+s,e=a+len;return!b.some(([x,y])=
 function proposeSlots(days,len,part,k,skipRef){   // k = which suggestion: 0 is the best, each "different times" moves to the next
   const b=weekBusy(skipRef),w=usualWake(),lo=Math.ceil((w+60)/30)*30,hi=w+1080,[,pa,pb]=PARTS[part]||PARTS.any,mid=(pa+pb)/2;
   let c=[];for(let s=lo;s<1440&&s+len<=hi;s+=30)c.push(s);
-  const inP=s=>s>=pa&&s<pb;c=c.filter(inP).concat(c.filter(s=>!inP(s)).sort((x,y)=>Math.abs(x-mid)-Math.abs(y-mid)));
+  const inP=s=>s>=pa&&s<pb;
+  if(part==='night'){const[ba,bb]=busyWin(),bz=[];for(let s=ba;s<1440&&s+len<=Math.max(bb,ba+len);s+=30)bz.push(s);   // his busy hours come first, whatever time he woke
+    c=bz.concat(c.filter(s=>!bz.includes(s)).sort((x,y)=>Math.abs(x-ba)-Math.abs(y-ba)))}
+  else c=c.filter(inP).concat(c.filter(s=>!inP(s)).sort((x,y)=>Math.abs(x-mid)-Math.abs(y-mid)));
   const per={};days.forEach(dw=>per[dw]=c.filter(s=>weekFree(b,dw,s,len)));
   const common=c.filter(s=>days.every(dw=>per[dw].includes(s)));
   if(k<common.length)return{slots:days.map(dow=>({dow,start:common[k]})),miss:[]};
@@ -1019,7 +1022,7 @@ function schedForm(){
   openSheet(`<h2>Time for it</h2><p><b>${esc(s.title)}</b></p><p class="hint">Either I check your timetable and calendar and find the best free time, or you give me the exact time yourself.</p>
     <label class="f">HOW LONG EACH TIME (MINUTES)</label><input id="sc_dur" type="number" inputmode="numeric" value="${s.dur}">
     <label class="f">ON WHICH DAYS</label>${chips('scdays',[1,2,3,4,5,6,0].map(x=>[x,DOW[x].slice(0,3)]),s.days)}
-    <label class="f">WHICH PART OF THE DAY DO YOU PREFER?</label>${chips('scpart1',Object.keys(PARTS).map(k=>[k,PARTS[k][0]]),s.part)}
+    <label class="f">WHICH PART OF THE DAY DO YOU PREFER?</label>${chips('scpart1',Object.keys(PARTS).map(k=>[k,k==='night'?'Busy hours ('+busyLabel()+')':PARTS[k][0]]),schedPart(s))}
     <div class="stack"><button class="btn wide" data-act="schedFind">Find the best free time for me</button></div>
     <label class="f">OR GIVE THE EXACT START TIME YOURSELF</label><div class="row"><input type="time" id="sc_time"><button class="btn ghost" data-act="schedOwn">Use it</button></div>
     <div class="stack"><button class="btn ghost wide" data-act="close">Not now</button></div>`);
@@ -1037,8 +1040,8 @@ function schedShow(){
     <div class="stack">${p.slots.length?`<button class="btn good wide" data-act="schedAccept">Accept${cl?' anyway':''}: put them in my calendar</button>`:''}<button class="btn wide" data-act="schedNext">Suggest different times</button><button class="btn ghost wide" data-act="schedBack">I will give my own</button><button class="btn ghost wide" data-act="close">Not now</button></div>`);
 }
 Object.assign(A,{
-  schedFind(){if(!schedRead())return;const s=ui.ctx.sched;s.k=0;s.own=false;s.prop=proposeSlots(s.days,s.dur,s.part,0,s.ref);schedShow()},
-  schedNext(){const s=ui.ctx.sched;s.k=s.own?0:s.k+1;s.own=false;s.prop=proposeSlots(s.days,s.dur,s.part,s.k,s.ref);schedShow()},
+  schedFind(){if(!schedRead())return;const s=ui.ctx.sched;s.k=0;s.own=false;s.prop=proposeSlots(s.days,s.dur,schedPart(s),0,s.ref);schedShow()},
+  schedNext(){const s=ui.ctx.sched;s.k=s.own?0:s.k+1;s.own=false;s.prop=proposeSlots(s.days,s.dur,schedPart(s),s.k,s.ref);schedShow()},
   schedBack(){schedForm()},
   schedOwn(){if(!schedRead())return;const s=ui.ctx.sched,v=val('sc_time');if(!v){toast('Set the start time');return}const b=weekBusy(s.ref),st=t2m(v);
     s.own=true;s.prop={slots:s.days.map(dow=>({dow,start:st,clash:!weekFree(b,dow,st,s.dur)})),miss:[]};schedShow()},
@@ -1130,7 +1133,8 @@ VIEWS.today=function(ph){
       <div class="phases glass">${[['auto','A'],['morning','🌅'],['afternoon','☀️'],['evening','🌇'],['night','🌙']].map(([k,i])=>`<button data-act="scene" data-k="${k}" class="${S.scene===k?'on':''}" aria-label="${k}">${i}</button>`).join('')}</div></div>
     <div class="streaks">${myStreaks().filter(s=>s.k!=='workout').map(s=>`<button class="pill" data-act="streaks">${s.ic} ${esc(s.n)} <b>${s.v}</b><small>day${s.v===1?'':'s'}</small></button>`).join('')}<button class="pill" data-act="streaks">＋</button></div>
   </section>
-  <div class="row updown" style="margin-bottom:12px">${upBtn}${bedBtn}${S.openTrip?`<button class="btn" data-act="arrived" aria-label="Arrived">📍 Here</button>`:`<button class="btn ghost" data-act="leaving" aria-label="Leaving">🚶 Out</button>`}</div>
+  <div class="row updown" style="margin-bottom:8px">${upBtn}${bedBtn}</div>
+  <div class="row updown" style="margin-bottom:12px"><button class="btn ghost" style="flex:1" data-act="sleptForm">😴 Sleep times</button><button class="btn ghost" style="flex:1" data-act="tripForm">🧭 Trip times</button>${S.openTrip?`<button class="btn" data-act="arrived" aria-label="Arrived">📍 Here</button>`:`<button class="btn ghost" data-act="leaving" aria-label="Leaving">🚶 Out</button>`}</div>
   ${trackers(d)}
   ${climbCard(ph)}
   ${sixCard(d)}
@@ -1216,7 +1220,7 @@ Object.assign(A,{
     }
     S.awake={date:c,ts:S.awake&&S.awake.date===c?S.awake.ts:now};
     const d=c,n=cm,day=D(d),L=learned();if(day.up==null)day.up=n;delete day.bed;active(d);
-    lines.push(`Up at <b>${f12(n)}</b>.`+(slept!=null?` You slept <b>${dur(slept)}</b>: ${slept>=360?'the 6 hour target is met.':dur(360-slept)+' under your 6 hour target.'}`:''));
+    lines.push(`Up at <b>${f12(day.up)}</b>.`+(slept!=null?` You slept <b>${dur(slept)}</b>: ${slept>=360?'the 6 hour target is met.':dur(360-slept)+' under your 6 hour target.'}`:''));
     lines.push(`Your day is built from this time. It runs until about <b>${f12(day.up+1080)}</b>: 18 hours awake, 6 hours for sleep.`);
     const its=itemsFor(d),cls=its.find(i=>i.kind==='class'&&!i.done&&i.start+i.dur>n);let floor=n,urgent=false;
     if(cls){const slack=cls.start-n;
@@ -1882,7 +1886,7 @@ function courseForm(c){
 function courseSched(c,own){
   const pl=coursePlan(c),cd=courseDays(c),o={ref:'c:'+c.id,title:'Study: '+c.subject,dur:pl&&own?pl.dur:c.daily||60,days:own&&pl?pl.slots.map(s=>s.dow):cd.days,part:'any',block:'learning',to:c.to||''};
   if(own){schedOpen(o);return}
-  ui.ctx={sched:Object.assign(o,{k:pl?1:0,why:cd.why})};const s=ui.ctx.sched;s.prop=proposeSlots(s.days,s.dur,s.part,s.k,s.ref);schedShow();
+  ui.ctx={sched:Object.assign(o,{k:pl?1:0,why:cd.why})};const s=ui.ctx.sched;s.prop=proposeSlots(s.days,s.dur,schedPart(s),s.k,s.ref);schedShow();
 }
 function addSession(subject,mins,note){if(!S.subjects.includes(subject))S.subjects.push(subject);S.sessions.push({id:uid(),date:TODAY(),subject,mins,note:note||'',ts:Date.now()});const got=logBlockMin('learning',mins);S.points+=5;streakBonus();return got}
 Object.assign(A,{
@@ -2369,7 +2373,7 @@ function buildPrompt(type,id,task,schema,extra){
 WHO I AM
 - The app calls me "${P.name}". The app's assistant is called "${P.assistant}".
 - I live in Ghana. Money is in Ghana cedis (GHS). Food is often Ghanaian.
-- My daily plan for 2027: oatmeal smoothie when I wake, a 30 minute workout (home bodyweight or gym; Sunday is rest and stretch), at least one cold shower, one daily challenge, 2 hours of study, and 4 busy hours from 9 PM to 1 AM on my YouTube videos and my own app. Sleep target 6 hours.
+- My daily plan for 2027: oatmeal smoothie when I wake, a 30 minute workout (home bodyweight or gym; Sunday is rest and stretch), at least one cold shower, one daily challenge, 2 hours of study, and 4 busy hours from ${busyLabel()} on my YouTube videos and my own app. Sleep target 6 hours.
 - I have no fixed wake time. My day runs from when I wake until I go to sleep, so it often crosses midnight.
 
 WHAT I NEED FROM YOU
@@ -2602,6 +2606,7 @@ Object.assign(A,{
 VIEWS.settings=function(){
   const P=S.profile,standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   return topBar('Settings')+pageTitle('⚙️ Settings')+`
+  <section class="card glass"><h3>Busy hours <span class="r">${busyLabel()}</span></h3><p class="hint">Your fixed working time for videos and your app. The time finder puts busy hours work here.</p><button class="btn ghost wide" style="margin-top:8px" data-act="busyEdit">Change my busy hours</button></section>
   <section class="card glass"><h3>You and your assistant</h3>
     <label class="f">WHAT THE ASSISTANT CALLS YOU</label><input id="s_name" value="${esc(P.name)}"><label class="f">ASSISTANT NAME</label><input id="s_asst" value="${esc(P.assistant)}">
     <div class="g2"><div><label class="f">WATER TARGET (ML A DAY)</label><input id="s_water" type="number" inputmode="numeric" value="${P.waterTarget||''}"></div><div><label class="f">ONE GLASS (ML)</label><input id="s_glass" type="number" inputmode="numeric" value="${P.glass}"></div></div>
@@ -2768,7 +2773,7 @@ function trackers(d){
     <button class="tk-b" data-act="blkStep" data-k="${k}" data-n="30" aria-label="Add 30 minutes"><svg viewBox="0 0 130 130" aria-hidden="true"><circle cx="65" cy="65" r="52" fill="rgba(0,0,0,.25)" stroke="rgba(255,255,255,.13)" stroke-width="9"/>${got?`<circle cx="65" cy="65" r="52" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(c*p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 65 65)"/>`:''}<text x="65" y="63" text-anchor="middle" font-size="25" fill="#fff" style="font-family:var(--serif)">${dur(got)}</text><text x="65" y="82" text-anchor="middle" font-size="10" font-weight="700" fill="#a4c4b4">of ${dur(goalM)}</text></svg></button>
     <div class="tk-big" style="font-size:21px">${got>=goalM?'Done':dur(goalM-got)+' to go'}</div><div class="tk-s">${tip}</div>
     <div class="tk-f"><button class="rb" data-act="blkStep" data-k="${k}" data-n="-30" aria-label="Take 30 minutes off">−</button><button class="pl${got>=goalM?' ok':' go'}" data-act="blkStep" data-k="${k}" data-n="30">+ 30 min</button></div></div>`};
-  return `<div class="car" id="car" data-keep>${water}${sleep}${move}${oatc}${cold}${step('learning','Study',120,'#6dffa8','Tap the ring for each half hour')}${step('youtube','Busy hours',240,'#ffd166','Videos and your app')}</div><p class="swipe">Swipe sideways: sleep, workout, oatmeal, cold shower, study, busy hours</p>`;
+  return `<div class="car" id="car" data-keep>${water}${sleep}${move}${oatc}${cold}${step('learning','Study',120,'#6dffa8','Tap the ring for each half hour')}${step('youtube','Busy hours',240,'#ffd166',`<button data-act="busyEdit" style="min-height:30px;text-decoration:underline">${busyLabel()} · change</button>`)}</div><p class="swipe">Swipe sideways: sleep, workout, oatmeal, cold shower, study, busy hours</p>`;
 }
 function logWorkout(type,mins){
   const d=TODAY(),before=stage();S.workouts.push({id:uid(),date:d,type,focus:focusFor(d),stage:before,mins,light:lightDay(d)});
@@ -2956,6 +2961,9 @@ Object.assign(A,{
 });
 
 /* ================= BUILD 8 HOME: Today / Week / Maps / Life, all built from his own data ================= */
+const busyWin=()=>{const P=S.profile,a=t2m(P.busyStart||'21:00'),e=t2m(P.busyEnd||'01:00');return[a,a+((e-a+1440)%1440||240)]};   // his own working window; it may run past midnight
+const busyLabel=()=>{const[a,b]=busyWin();return f12(a)+' to '+f12(b)};
+const schedPart=s=>s.part==='any'&&s.block==='youtube'?'night':s.part;   // time that counts towards busy hours goes in the busy hours
 const HOME=[['today','Today'],['week','Week'],['maps','Maps'],['life','Life']];
 const homeTabs=()=>`<div class="htabs glass">${HOME.map(([k,n])=>`<button data-act="home" data-k="${k}" class="${(ui.home||'today')===k?'on':''}">${n}</button>`).join('')}</div>`;
 const bubRing=(p,col)=>{const c=2*Math.PI*47;return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(c*Math.max(0,Math.min(100,p))/100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)"/></svg>`};
@@ -3027,6 +3035,39 @@ function mapCard(){
     <p class="hint center">${path.length?'Tap the middle to go back. A number on a bubble means it opens up.':'This is your whole 2027. Tap a bubble to open it up.'}</p></section>`;
 }
 Object.assign(A,{
+  busyEdit(){const P=S.profile;
+    openSheet(`<h2>My busy hours</h2><p class="hint">This is your fixed working time for videos and your app. When you ask the app to find time for something that counts towards busy hours, it looks here first.</p>
+      <div class="g2"><div><label class="f">THEY START AT</label><input type="time" id="bh_s" value="${P.busyStart||'21:00'}"></div><div><label class="f">THEY END AT</label><input type="time" id="bh_e" value="${P.busyEnd||'01:00'}"></div></div>
+      <p class="hint">Sessions you already placed stay where they are. Move them in the Week view if you want.</p>
+      <div class="stack"><button class="btn wide" data-act="busySave">Save</button><button class="btn ghost wide" data-act="close">Cancel</button></div>`)},
+  busySave(){const a=val('bh_s'),e=val('bh_e');if(!a||!e){toast('Set both times');return}const span=(t2m(e)-t2m(a)+1440)%1440;if(span<60){toast('Busy hours need at least 1 hour');return}
+    S.profile.busyStart=a;S.profile.busyEnd=e;done('Busy hours: '+busyLabel()+(span<240?'. That is under your 4 hour goal.':''))},
+  sleptForm(){   // for when he just dropped off: he gives the two times afterwards
+    const b=S.bed,cm=clockM(),wk=m2t(cm),st=b?m2t(b.m):m2t((cm-360+1440)%1440);
+    openSheet(`<h2>My sleep times</h2><p class="hint">Did you just fall asleep without tapping anything? Put the two times here. A rough guess is fine.</p>
+      <div class="g2"><div><label class="f">I FELL ASLEEP AT</label><input type="time" id="zs" value="${st}"></div><div><label class="f">I WOKE UP AT</label><input type="time" id="ze" value="${wk}"></div></div>
+      <p class="hint">If your day has not been started yet, this also starts it from the time you woke up.</p>
+      <div class="stack"><button class="btn wide" data-act="sleptSave">Save</button><button class="btn ghost wide" data-act="close">Cancel</button></div>`)},
+  sleptSave(){
+    const s=val('zs'),e=val('ze');if(!s||!e){toast('Set both times');return}
+    const mins=(t2m(e)-t2m(s)+1440)%1440;if(mins<5){toast('That is less than 5 minutes');return}if(mins>960){toast('Over 16 hours? Check the times');return}
+    const c=calDate(),cm=clockM(),wm=t2m(e),wdate=wm<=cm?c:addDays(c,-1),day=D(wdate),started=day.up!=null&&!S.bed&&!(wdate===c&&TODAY()<c);
+    const first=!sleepMin(wdate);S.sleep.push({id:uid(),date:wdate,start:s,end:e,mins,nap:started&&mins<180,q:'OK',note:''});if(first){active(wdate);S.points+=5}
+    if(!started){const b=S.bed;S.bed=null;if(wdate===c){day.up=wm;S.awake={date:c,ts:Date.now()-(cm-wm)*6e4};save();closeSheet();A.up();return}
+      if(day.up==null)day.up=wm;if(b&&!S.awake)S.awake={date:wdate,ts:Date.now()-((cm-wm+1440)%1440)*6e4}}
+    done(mins<300?`Saved. ${dur(mins)}: that is too little.`:`Saved. ${dur(mins)} of sleep.`);
+  },
+  tripForm(){   // for a trip he forgot to start: he gives the time he left and the time he got there
+    const tr=S.openTrip,cm=clockM(),lv=m2t(tr?tr.leave%1440:(cm-30+1440)%1440);
+    openSheet(`<h2>My trip times</h2><p class="hint">Forgot to tap Out before you left? Put the two times here and the app still learns how long that trip takes.</p>
+      <div class="g2"><div><label class="f">I LEFT AT</label><input type="time" id="tl" value="${lv}"></div><div><label class="f">I GOT THERE AT</label><input type="time" id="ta" value="${m2t(cm)}"></div></div>
+      <label class="f">WHERE DID YOU GO?</label>${chips('tplace1',[...new Set(places().map(p=>p.name).concat(S.classes.map(c=>c.title)))].slice(0,8).map(x=>[x,x]),'')}<input id="tplace" placeholder="or type the place, e.g. Dad's office" autocomplete="off" style="margin-top:8px">
+      <label class="f">HOW DID YOU GET THERE?</label><div class="stack" style="margin-top:0"><button class="btn wide" data-act="tripSave" data-m="walk">🚶 I walked</button><button class="btn wide" data-act="tripSave" data-m="car">🚕 I took a car</button><button class="btn ghost wide" data-act="close">Cancel</button></div>`)},
+  tripSave(el){
+    const l=val('tl'),a=val('ta'),m=el.dataset.m,place=val('tplace')||chipVals('tplace1')[0]||'';if(!l||!a){toast('Set both times');return}
+    const mins=(t2m(a)-t2m(l)+1440)%1440;if(mins<1){toast('Those two times are the same');return}if(mins>=300){toast('Over 5 hours? Check the times');return}
+    const d=TODAY(),leave=t2m(l)+(d<calDate()&&t2m(l)<=clockM()?1440:0);S.trips.push({date:d,leave,mins,mode:m,place});if(D(d).firstLeave==null)D(d).firstLeave=leave;S.openTrip=null;
+    const av=placeAvg(place,m);done(place?`Learned: ${m==='walk'?'walking':'car'} to ${place} ≈ ${av.avg} min (${av.n} trip${av.n>1?'s':''})`:'Saved: '+(m==='walk'?'walk ':'car ')+mins+' min')},
   home(el){ui.home=el.dataset.k;ui.enter=true;ui.bubFx=1;if(sheetOpen())closeSheet();if(ui.tab!=='today'){go('today');return}render();window.scrollTo(0,0)},
   mapIn(el){ui.map=(ui.map||[]).concat(el.dataset.k);ui.bubFx=1;render()},
   mapUp(){ui.map=(ui.map||[]).slice(0,-1);ui.bubFx=1;render()},
