@@ -490,6 +490,9 @@ button.tk-b{transition:transform .14s}button.tk-b:active{transform:scale(.96)}
 .bb.c small{color:#0a3a22;font-size:9.5px;margin-top:2px}
 .bb.hot{border-color:#d8ffe8;box-shadow:0 0 22px rgba(109,255,168,.6),inset 0 0 14px rgba(109,255,168,.25)}
 .bb u{position:absolute;right:-2px;top:-2px;min-width:20px;height:20px;border-radius:10px;background:var(--acc);color:#03170c;font-size:10.5px;font-weight:800;text-decoration:none;display:grid;place-items:center;box-shadow:var(--glow)}
+#undo{position:fixed;left:50%;top:calc(var(--sat) + 68px);transform:translate(-50%,-20px);z-index:85;min-height:44px;padding:0 20px;border-radius:30px;font-weight:800;font-size:14px;background:rgba(8,22,17,.96);color:var(--acc);border:1.5px solid rgba(109,255,168,.7);box-shadow:0 8px 26px rgba(0,0,0,.5),var(--glow);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+#undo.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.chal .row{flex-wrap:wrap}
 
 </style>
 </head>
@@ -503,10 +506,11 @@ button.tk-b{transition:transform .14s}button.tk-b:active{transform:scale(.96)}
 <main id="main"></main>
 <div id="sheetWrap"><div id="sheet"></div></div>
 <div id="toast"></div>
+<button id="undo" data-act="undo" aria-label="Undo the last tap">↩ Undo</button>
 <script>
 'use strict';
 /* ================= storage ================= */
-const KEY='drizzy2027', VERSION='Full app · build 10';
+const KEY='drizzy2027', VERSION='Full app · build 11';
 /* the sixty built-in daily challenges: text | place (i = stay inside, o = go out) | level (e = easy, m = medium, d = difficult) */
 const CH0=`Compliment a complete stranger, a girl.|o|m
 Take a pretty girl's number.|o|d
@@ -1120,7 +1124,8 @@ VIEWS.today=function(ph){
   const ch=chalToday(),cs=chalStreak(),sc=scoreFor(d),scN=sc.filter(x=>x.ok).length,rc=2*Math.PI*42;
   const line=scN>=6?'Everything done.':scN?`Moving. ${6-scN} left today.`:'Fresh day. 6 to go.';
   const chalBox=ch?`<div class="chal"><small>CHALLENGE FOR THE DAY</small><b>${esc(ch.text)}</b><div class="row"><span class="tag">${ch.place==='inside'?'🏠 stay inside':'🚶 go out'}</span><span class="tag ${ch.level}">${ch.level}</span><span class="tag">🔥 ${cs} day${cs===1?'':'s'}</span></div>
-      <div class="row" style="margin-top:8px">${ch.done?`<button class="btn sm good" data-act="chalUndo">Done ✓</button>`:`<button class="btn sm" data-act="chalDone">Done</button>`}${!ch.done&&ch.place==='out'?`<button class="btn sm ghost" data-act="chalStay">🏠 Staying in today</button>`:''}<button class="btn sm ghost" data-act="chalList" aria-label="My challenges">⋯</button></div></div>`
+      <div class="row" style="margin-top:8px">${ch.done?`<button class="btn sm good" data-act="chalUndo">Done ✓</button>`:`<button class="btn sm" data-act="chalDone">Done</button>`}${!ch.done&&ch.place==='out'?`<button class="btn sm ghost" data-act="chalStay">🏠 Staying in today</button>`:''}${ch.done?'':`<button class="btn sm ghost" data-act="chalSwap">🔄 Change it</button>`}<button class="btn sm ghost" data-act="chalList" aria-label="My challenges">⋯</button></div>
+      ${ch.swaps&&ch.swaps.length?`<p class="hint" style="margin-top:8px">Changed ${ch.swaps.length===1?'once':ch.swaps.length+' times'} today. Reason: ${esc(ch.swaps[ch.swaps.length-1].why)}.</p>`:''}</div>`
     :`<div class="chal"><small>CHALLENGE FOR THE DAY</small><b>Your challenge list is empty.</b><button class="btn sm" data-act="chalList">Add challenges</button></div>`;
   const upBtn=S.bed||day.up==null||over?`<button class="btn ${over&&!S.bed?'ghost':''}" style="flex:1" data-act="up">☀️ I'm up${over?' · start '+DOW[pd(cal).getDay()]:''}</button>`:`<button class="btn ghost" style="flex:1" data-act="up">Up at ${f12(day.up)} ✓</button>`;
   const bedBtn=S.bed?`<button class="btn ghost" style="flex:1" data-act="bedUndo">Not sleeping yet</button>`:`<button class="btn ${day.up!=null||over?'':'ghost'}" style="flex:1" data-act="bed">🌙 Going to sleep</button>`;
@@ -2912,10 +2917,10 @@ function wkMark(){const dp=$('#wkdrop');if(!dp||!drag7||!drag7.moved)return;cons
 document.addEventListener('pointerup',e=>{
   if(!drag7)return;const q=drag7;
   if(q.dial){dragEnd();render();return}
-  if(q.slide){const ok=q.x0>=q.max*.82,act=q.slide.dataset.slide;dragEnd();if(ok&&A[act]){try{A[act]()}catch(err){console.error(err);toast('That did not work: '+err.message)}}else{q.slide.classList.add('back');q.th.style.transform=''}return}
+  if(q.slide){const ok=q.x0>=q.max*.82,act=q.slide.dataset.slide;dragEnd();if(ok&&A[act]){try{undoWrap(()=>A[act]())}catch(err){console.error(err);toast('That did not work: '+err.message)}}else{q.slide.classList.add('back');q.th.style.transform=''}return}
   const el=q.el,id=el.dataset.drag,t=q.moved?wkTarget(e.clientX,e.clientY,q.dur):null,moved=q.moved;dragEnd();
   if(!moved)return;   // a plain tap: the normal tap handler opens the item
-  noClick=Date.now();
+  noClick=Date.now();const snap=localStorage.getItem(KEY);
   try{
     if(!t){toast('Dropped outside the week. Nothing moved.');return}
     if(t.date<TODAY()){toast('That day has passed');return}
@@ -2931,6 +2936,7 @@ document.addEventListener('pointerup',e=>{
         <p class="hint">It changes for every week, in your calendar and on Today.</p>
         <div class="stack">${twice?'':`<button class="btn wide" data-act="wkPlanMove">Move it${clash?' anyway':''}</button>`}<button class="btn ghost wide" data-act="close">Leave it where it was</button></div>`)}
   }catch(err){console.error(err);toast('That did not work: '+err.message)}
+  undoOffer(snap,'');
 });
 document.addEventListener('pointercancel',()=>{if(drag7&&drag7.slide){drag7.th.style.transform=''}dragEnd()});
 
@@ -3034,7 +3040,31 @@ function mapCard(){
     ${kids.map((x,i)=>`<button style="left:${pos[i][0].toFixed(1)}%;top:${pos[i][1].toFixed(1)}%" class="bb${sm?' sm':''}${x.red?' red':''}${x.hot?' hot':''}${x.dash?' st':''}" ${attr(x)}>${x.p!=null?bubRing(x.p,x.red?'#ff7b6b':'#6dffa8'):''}${x.ic?`<em>${x.ic}</em>`:''}<span>${x.t}</span>${x.s?`<small>${x.s}</small>`:''}${x.kids?`<u>${x.kids.length}</u>`:''}</button>`).join('')}</div>
     <p class="hint center">${path.length?'Tap the middle to go back. A number on a bubble means it opens up.':'This is your whole 2027. Tap a bubble to open it up.'}</p></section>`;
 }
+/* ---------- undo: any tap that saves something can be taken back for a few seconds ---------- */
+let undoSnap=null,undoT=0;
+const NOUNDO=/^(undo|scene|photo|vis(Pic|Del)|cl(Del|Save|Add)|wipe|menu|goto|home|sub|close)/;   // photos live outside the saved state, so those cannot be rolled back this way
+function undoHide(){undoSnap=null;clearTimeout(undoT);const b=$('#undo');if(b)b.classList.remove('on')}
+function undoOffer(before,act){
+  if(NOUNDO.test(act||''))return;const after=localStorage.getItem(KEY);if(!before||after===before)return;
+  undoSnap=before;const b=$('#undo');if(!b)return;b.classList.add('on');clearTimeout(undoT);undoT=setTimeout(undoHide,12000)}
+function undoWrap(fn){const before=localStorage.getItem(KEY);fn();undoOffer(before,'')}
 Object.assign(A,{
+  undo(){if(!undoSnap)return;let st;try{st=JSON.parse(undoSnap)}catch(e){undoHide();return}
+    S=adopt(st);try{localStorage.setItem(KEY,undoSnap)}catch(e){}undoHide();ui.ctx=null;if(sheetOpen()){ui.lock=false;closeSheet()}render();toast('Undone. That last tap is taken back.')},
+  chalSwap(){const c=chalToday();if(!c||c.done)return;
+    openSheet(`<h2>Change today's challenge</h2><p><b>${esc(c.text)}</b></p><p class="hint">A challenge is meant to be uncomfortable, so only change it when you truly cannot do it today. Say why, and you get a different one. This one comes back on another day.</p>
+      <label class="f">WHY CAN YOU NOT DO IT TODAY?</label>${chips('cw1',[['Travelling','✈️ Travelling'],['Not possible where I am','📍 Not possible where I am'],['Nobody around for it','👥 Nobody around for it'],['No money for it','💸 No money for it'],['Not feeling well','🤒 Not feeling well']],'')}
+      <input id="cwhy" placeholder="or type your own reason" autocomplete="off" style="margin-top:8px">
+      <div class="stack"><button class="btn wide" data-act="chalSwapGo">Give me a different one</button><button class="btn ghost wide" data-act="close">Keep this one</button></div>`)},
+  chalSwapGo(){
+    const d=TODAY(),C=S.chal,cur=C.log[d],why=(val('cwhy')||'').trim()||chipVals('cw1')[0]||'';if(!cur||cur.done)return;
+    if(why.length<4){toast('Give a real reason first');return}
+    const tried=(cur.swaps||[]).map(x=>x.id).concat(cur.id);let pool=C.list.filter(c=>!c.used&&!tried.includes(c.id));
+    if(!pool.length)pool=C.list.filter(c=>!tried.includes(c.id));
+    if(!pool.length){toast('No other challenge is left. Tap ⋯ to add more.');return}
+    const pick=pool[Math.floor(Math.random()*pool.length)],old=C.list.find(c=>c.id===cur.id);if(old)old.used=null;pick.used=d;
+    C.log[d]={id:pick.id,text:pick.text,place:pick.place,level:pick.level,done:false,swaps:(cur.swaps||[]).concat({id:cur.id,text:cur.text,why,at:Date.now()})};
+    done('New challenge for today')},
   busyEdit(){const P=S.profile;
     openSheet(`<h2>My busy hours</h2><p class="hint">This is your fixed working time for videos and your app. When you ask the app to find time for something that counts towards busy hours, it looks here first.</p>
       <div class="g2"><div><label class="f">THEY START AT</label><input type="time" id="bh_s" value="${P.busyStart||'21:00'}"></div><div><label class="f">THEY END AT</label><input type="time" id="bh_e" value="${P.busyEnd||'01:00'}"></div></div>
@@ -3078,7 +3108,7 @@ Object.assign(A,{
 document.addEventListener('click',e=>{
   if(Date.now()-noClick<450)return;   // a drag just ended: the finger lifting is not a tap
   const el=e.target.closest('[data-act]');
-  if(el&&A[el.dataset.act]){try{A[el.dataset.act](el,e)}catch(err){console.error(err);toast('That did not work: '+err.message)}return}
+  if(el&&A[el.dataset.act]){const snap=localStorage.getItem(KEY);try{A[el.dataset.act](el,e)}catch(err){console.error(err);toast('That did not work: '+err.message)}undoOffer(snap,el.dataset.act);return}
   if(e.target.id==='sheetWrap'&&!ui.lock)closeSheet();
 });
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const id=e.target.id;
